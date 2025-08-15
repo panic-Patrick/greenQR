@@ -158,5 +158,8 @@
         "• Stellen Sie ausreichend Ruhezone um den Code sicher"
       ]
     }
+  },
+  "footer": {
+    "createdBy": "Erstellt von"
   }
 }

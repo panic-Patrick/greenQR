@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PrivacyModal } from './PrivacyModal';
 import { ImprintModal } from './ImprintModal';
 
 export const Footer = () => {
+  const { t } = useTranslation();
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [isImprintOpen, setIsImprintOpen] = useState(false);
 
@@ -26,7 +28,14 @@ export const Footer = () => {
           </button>
         </nav>
         <p className="text-center text-sm text-gray-500 mt-4">
-          © {new Date().getFullYear()} Patrick Kämpf
+          {t('footer.createdBy')} <a 
+            href="https://me.kaempf.tech" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="hover:text-gray-300 transition-colors underline"
+          >
+            Patrick Kämpf
+          </a> © {new Date().getFullYear()}
         </p>
       </div>
 

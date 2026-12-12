@@ -1,8 +1,42 @@
+import type {
+  DataModulesStyle,
+  FinderPatternInnerStyle,
+  FinderPatternOuterStyle,
+  FrameStyle,
+  GradientSettingsType,
+} from '@lglab/react-qr-code';
+
 export type QRType = 'url' | 'wifi' | 'vcard' | 'email';
-export type QRPointStyle = 'square' | 'circle';
-export type QRBodyShape = 'square' | 'dots' | 'rounded' | 'extra-rounded' | 'classy' | 'classy-rounded';
-export type QREyeFrameShape = 'square' | 'circle' | 'extra-rounded' | 'classy' | 'classy-rounded';
-export type QREyeBallShape = 'square' | 'circle' | 'extra-rounded' | 'classy' | 'classy-rounded' | 'dot';
+
+export interface QRShapes {
+  module: DataModulesStyle;
+  outer: FinderPatternOuterStyle;
+  inner: FinderPatternInnerStyle;
+}
+
+export interface QRColors {
+  fill: 'solid' | GradientSettingsType;
+  code: string;
+  /** Zweite Farbe des Verlaufs; bei `solid` ohne Wirkung. */
+  gradientEnd: string;
+  background: string;
+  /** Kein Hintergrund; gilt nur für Formate mit Transparenz (PNG, SVG). */
+  transparent: boolean;
+  icon: string;
+}
+
+export interface QRFrame {
+  style: 'none' | FrameStyle;
+  text: string;
+  color: string;
+}
+
+export interface Logo {
+  /** SVG-Quelltext oder, bei Pixelbildern, eine data-URL. */
+  source: string;
+  width: number;
+  height: number;
+}
 
 export interface WiFiConfig {
   ssid: string;
@@ -36,13 +70,5 @@ export interface EmailConfig {
   body: string;
 }
 
-export interface QRConfig {
-  type: QRType;
-  url: string;
-  wifi: WiFiConfig;
-  vcard: VCardConfig;
-  email: EmailConfig;
-  color: string;
-  logoFile: File | null;
-  pointStyle: QRPointStyle;
-}
+/** Fehlermeldungen je Feld, als Übersetzungsschlüssel bzw. übersetzter Text. */
+export type FieldErrors = Record<string, string>;

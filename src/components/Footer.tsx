@@ -1,52 +1,37 @@
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PrivacyModal } from './PrivacyModal';
+import { buttonVariants } from '@/components/ui/button';
 import { ImprintModal } from './ImprintModal';
+import { PrivacyModal } from './PrivacyModal';
+
+const BUILD_YEAR = new Date().getFullYear();
+const subscribe = () => () => {};
+const getYear = () => new Date().getFullYear();
+const getBuildYear = () => BUILD_YEAR;
 
 export const Footer = () => {
   const { t } = useTranslation();
-  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
-  const [isImprintOpen, setIsImprintOpen] = useState(false);
+  // Die Seite wird beim Build vorgerendert; im Browser gilt das aktuelle Jahr.
+  const year = useSyncExternalStore(subscribe, getYear, getBuildYear);
 
   return (
-    <footer className="w-full py-4 mt-8 border-t border-gray-700" role="contentinfo">
-      <div className="container mx-auto px-4">
-        <nav className="flex justify-center space-x-6 text-sm text-gray-400" aria-label="Footer Navigation">
-          <button
-            onClick={() => setIsPrivacyOpen(true)}
-            className="hover:text-gray-200 transition-colors"
-            aria-label="Datenschutzerklärung öffnen"
-          >
-            Datenschutz
-          </button>
-          <button
-            onClick={() => setIsImprintOpen(true)}
-            className="hover:text-gray-200 transition-colors"
-            aria-label="Impressum öffnen"
-          >
-            Impressum
-          </button>
-        </nav>
-        <p className="text-center text-sm text-gray-500 mt-4">
-          {t('footer.createdBy')} <a 
-            href="https://me.kaempf.tech" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="hover:text-gray-300 transition-colors underline"
-          >
-            Patrick Kämpf
-          </a> © {new Date().getFullYear()}
-        </p>
-      </div>
-
-      <PrivacyModal
-        isOpen={isPrivacyOpen}
-        onClose={() => setIsPrivacyOpen(false)}
-      />
-      <ImprintModal
-        isOpen={isImprintOpen}
-        onClose={() => setIsImprintOpen(false)}
-      />
+    <footer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t px-4 py-3 text-xs text-muted-foreground sm:px-8 xl:px-12">
+      <p>
+        {t('footer.createdBy')}{' '}
+        <a
+          href="https://me.kaempf.tech"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({ variant: 'link', className: 'px-0' })}
+        >
+          Patrick Kämpf
+        </a>{' '}
+        © {year}
+      </p>
+      <nav className="flex" aria-label="Footer">
+        <PrivacyModal />
+        <ImprintModal />
+      </nav>
     </footer>
   );
-}; 
+};

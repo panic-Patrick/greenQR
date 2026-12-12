@@ -1,6 +1,6 @@
 {
   "title": "GreenQR",
-  "subtitle": "Generate beautiful QR codes with custom logos and colors with GreenQR",
+  "subtitle": "QR codes for links, WiFi, contacts and emails. Everything is made right in your browser.",
   "types": {
     "url": "URL/Text",
     "wifi": "WiFi",
@@ -9,21 +9,12 @@
   },
   "form": {
     "typeLabel": "QR Code Type",
-    "styleLabel": "QR Code Style",
-    "styleSquare": "Square",
-    "styleCircle": "Round",
     "urlLabel": "URL or Text",
     "urlPlaceholder": "Enter URL or text to generate QR code",
-    "urlError": "Please enter a valid URL or text",
-    "logoLabel": "Center Logo (Optional)",
-    "logoPlaceholder": "Upload PNG, JPG, or JPEG (max 50MB)",
-    "logoError": "Only PNG, JPG, JPEG, and SVG files are allowed.",
-    "resetToSunflower": "Reset to Sunflower",
-    "colorLabel": "QR Code Color",
+    "logoLabel": "Center logo",
+    "colorLabel": "QR code",
     "colorPlaceholder": "Enter hex color",
     "selectColor": "Select color",
-    "languageLabel": "Language",
-    "darkModeLabel": "Dark Mode",
     "wifi": {
       "ssid": "Network Name (SSID)",
       "ssidPlaceholder": "Enter WiFi network name",
@@ -83,24 +74,34 @@
       "subjectPlaceholder": "Enter email subject",
       "body": "Message",
       "bodyPlaceholder": "Enter email message"
-    }
+    },
+    "colorsLabel": "Colors",
+    "iconColorLabel": "Icon",
+    "fill": {
+      "label": "Fill or gradient",
+      "solid": "Solid",
+      "linear": "Linear",
+      "radial": "Radial"
+    },
+    "gradientEndLabel": "Second color",
+    "backgroundLabel": "Background",
+    "transparentLabel": "No background",
+    "transparentHint": "Applies to PNG and SVG; JPG always uses the background color. With banners and tickets, the area directly behind the code stays filled.",
+    "contrastTitle": "Hard to scan",
+    "contrastHint": "The code and background are too similar. Choose colors with more contrast."
   },
   "preview": {
-    "title": "Preview",
-    "generating": "Generating QR code...",
-    "download": "Download",
-    "downloadSuccess": "QR code downloaded successfully!",
-    "downloadError": "Failed to download QR code",
-    "error": "Error generating QR code",
-    "loading": "Loading QR code...",
-    "downloadButton": "Download QR code as PNG",
-    "emptyPlaceholder": "Enter text to generate QR code"
+    "download": "Download {{format}}",
+    "error": "This content is too long for a QR code. Please shorten it.",
+    "emptyPlaceholder": "Enter your content and your QR code appears here.",
+    "format": "File format",
+    "code": "QR code for {{value}}",
+    "emptyTitle": "No content yet",
+    "errorTitle": "Cannot create QR code"
   },
   "validation": {
     "required": "This field is required",
     "invalidUrl": "Please enter a valid URL",
-    "invalidEmail": "Please enter a valid email address",
-    "invalidHex": "Please enter a valid hex color",
     "fileTooLarge": "File size must be under 50MB",
     "invalidFileType": "Only PNG, JPG, JPEG, and SVG files are allowed",
     "wifi": {
@@ -114,55 +115,110 @@
     "vcard": {
       "invalidEmail": "Please enter a valid email address",
       "invalidWebsite": "Please enter a valid website URL"
-    }
-  },
-  "languages": {
-    "en": "English",
-    "de": "Deutsch"
+    },
+    "unreadableFile": "This file could not be read as an image"
   },
   "upload": {
-    "clickToUpload": "Click to upload",
-    "dragAndDrop": " drag and drop",
-    "or": "or",
-    "removeImage": "Remove image",
+    "title": "Drag a logo here or upload one",
+    "button": "Upload file",
     "fileTypes": "PNG, JPG, JPEG, SVG (max 50MB)"
   },
   "tips": {
     "wifi": {
-      "title": "WiFi QR Code Tips:",
+      "title": "WiFi QR Code Tips",
       "items": [
-        "• Use WPA/WPA2 for better security",
-        "• Test the QR code before sharing",
-        "• Keep passwords secure"
+        "Use WPA/WPA2 for better security",
+        "Test the QR code before sharing",
+        "Keep passwords secure"
       ]
     },
     "vcard": {
-      "title": "Contact QR Code Tips:",
+      "title": "Contact QR Code Tips",
       "items": [
-        "• Include essential contact information",
-        "• Keep organization names concise",
-        "• Test on different devices"
+        "Include essential contact information",
+        "Keep organization names concise",
+        "Test on different devices"
       ]
     },
     "email": {
-      "title": "Email QR Code Tips:",
+      "title": "Email QR Code Tips",
       "items": [
-        "• Keep subject lines short",
-        "• Pre-fill common information",
-        "• Test email client compatibility"
+        "Keep subject lines short",
+        "Pre-fill common information",
+        "Test email client compatibility"
       ]
     },
     "url": {
-      "title": "URL QR Code Tips:",
+      "title": "URL QR Code Tips",
       "items": [
-        "• Keep URLs short for faster scanning",
-        "• Use high contrast colors",
-        "• Test on different devices",
-        "• Ensure sufficient quiet zone around the code"
+        "Keep URLs short for faster scanning",
+        "Use high contrast colors",
+        "Test on different devices",
+        "Ensure sufficient quiet zone around the code"
       ]
     }
   },
   "footer": {
-    "createdBy": "Created by"
+    "createdBy": "Created by",
+    "privacy": "Privacy",
+    "imprint": "Legal notice"
+  },
+  "logo": {
+    "choose": "Choose icon",
+    "remove": "Remove logo",
+    "dialogTitle": "Choose icon",
+    "cancel": "Cancel"
+  },
+  "style": {
+    "title": "Shapes",
+    "module": "Modules",
+    "outer": "Corner frames",
+    "inner": "Corner dots",
+    "shapes": {
+      "square": "Square",
+      "square-sm": "Small squares",
+      "pinched-square": "Pinched",
+      "rounded-sm": "Slightly rounded",
+      "rounded": "Rounded",
+      "rounded-lg": "Strongly rounded",
+      "circle": "Round",
+      "leaf-sm": "Leaf, small",
+      "leaf": "Leaf",
+      "leaf-lg": "Leaf, large",
+      "inpoint-sm": "Point inward, small",
+      "inpoint": "Point inward",
+      "inpoint-lg": "Point inward, large",
+      "outpoint-sm": "Point outward, small",
+      "outpoint": "Point outward",
+      "outpoint-lg": "Point outward, large",
+      "vertical-line": "Vertical lines",
+      "horizontal-line": "Horizontal lines",
+      "circuit-board": "Circuit board",
+      "heart": "Heart",
+      "hashtag": "Hashtag",
+      "microchip": "Microchip"
+    }
+  },
+  "a11y": {
+    "skip": "Skip to main content",
+    "language": "Language",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "removeEntry": "Remove {{label}}",
+    "close": "Close"
+  },
+  "frame": {
+    "title": "Frame",
+    "text": "Text",
+    "textPlaceholder": "e.g. Scan now",
+    "color": "Frame color",
+    "styles": {
+      "none": "No frame",
+      "banner-bottom": "Banner below",
+      "banner-top": "Banner above",
+      "ticket": "Ticket",
+      "bubble": "Speech bubble",
+      "border": "Outline"
+    }
   }
 }

@@ -1,18 +1,25 @@
-import { Download, Loader2 } from 'lucide-react';
+import { CircleAlertIcon, DownloadIcon, QrCodeIcon } from 'lucide-react';
 import type QRCodeStyling from 'qr-code-styling';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import { Spinner } from '@/components/ui/spinner';
 import type { QRBodyShape, QREyeShape } from '@/types/qr';
 import { toUtf8ByteString } from '@/utils/logo';
-import { ToggleSwitch } from './ToggleSwitch';
+import { Segmented } from './Segmented';
 
-const SIZE = 256;
+// Kantenlänge des Downloads in Pixeln; der Rand ist die Ruhezone, die Scanner brauchen
+const SIZE = 1024;
+const QUIET_ZONE = 88;
 
-// qr-code-styling kennt 'circle' nicht; 'dot' ist dort die runde Form
-const toCornerType = (shape: QREyeShape) => (shape === 'circle' ? 'dot' : shape);
+const exportFormats = [
+  { value: 'png', label: 'PNG' },
+  { value: 'svg', label: 'SVG' },
+] as const;
+
+type ExportFormat = (typeof exportFormats)[number]['value'];
 
 type DownloadStatus = 'idle' | 'downloading' | 'success' | 'error';
 
@@ -41,7 +48,7 @@ export const QRCodePreview = ({
   const qrCodeRef = useRef<QRCodeStyling | null>(null);
   const [hasError, setHasError] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<DownloadStatus>('idle');
-  const [exportFormat, setExportFormat] = useState<'png' | 'svg'>('png');
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('png');
 
   useEffect(() => {
     let cancelled = false;
@@ -58,13 +65,15 @@ export const QRCodePreview = ({
       const qrCode = new QRCodeStyling({
         width: SIZE,
         height: SIZE,
+        margin: QUIET_ZONE,
         data: toUtf8ByteString(value),
-        type: 'svg',
+        // Skalierte SVGs zeigen Haarlinien zwischen den Modulen, ein Canvas nicht
+        type: 'canvas',
         dotsOptions: { color, type: bodyShape },
-        cornersSquareOptions: { type: toCornerType(eyeFrameShape) },
-        cornersDotOptions: { type: toCornerType(eyeBallShape) },
+        cornersSquareOptions: { type: eyeFrameShape },
+        cornersDotOptions: { type: eyeBallShape },
         image: logoUrl,
-        imageOptions: { crossOrigin: 'anonymous', margin: 2 },
+        imageOptions: { crossOrigin: 'anonymous', margin: 8 },
         qrOptions: { errorCorrectionLevel: 'H', mode: 'Byte' },
       });
       qrCode.append(container);
@@ -98,79 +107,80 @@ export const QRCodePreview = ({
     }
   };
 
-  if (!value.trim()) {
-    return (
-      <Card>
-        <CardContent>
-          <div className="mx-auto flex size-64 max-w-full items-center justify-center rounded-lg bg-muted p-4 text-center text-sm text-muted-foreground">
-            {t('preview.emptyPlaceholder')}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
+  const isEmpty = !value.trim();
 
   const downloadLabel = {
-    idle: `${exportFormat.toUpperCase()} ${t('preview.download')}`,
-    downloading: 'Downloading...',
+    idle: t('preview.download', { format: exportFormat.toUpperCase() }),
+    downloading: t('preview.downloading'),
     success: t('preview.downloadSuccess'),
     error: t('preview.downloadError'),
   }[downloadStatus];
 
   return (
-    <Card className="sm:[--card-spacing:--spacing(6)]">
-      <CardHeader>
-        <CardTitle className="text-lg font-bold">
-          <h2>{t('preview.title')}</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="relative mx-auto size-64 overflow-hidden rounded-lg bg-white">
-          {/* Den Inhalt dieses Elements verwaltet qr-code-styling, nicht React */}
-          <div ref={containerRef} role="img" aria-label={`QR Code for ${value}`} className="size-full" />
-          {hasError ? (
-            <div
-              role="alert"
-              className="absolute inset-0 flex items-center justify-center bg-muted p-4 text-center text-sm text-destructive"
-            >
-              {t('preview.error')}
-            </div>
+    <>
+      <div className="flex flex-1 items-center justify-center p-6 sm:p-12">
+        <div className="relative aspect-square w-full max-w-[min(34rem,calc(100vh-11rem))]">
+          {isEmpty ? (
+            <Empty className="size-full border">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <QrCodeIcon aria-hidden="true" />
+                </EmptyMedia>
+                <EmptyTitle>{t('preview.emptyTitle')}</EmptyTitle>
+                <EmptyDescription>{t('preview.emptyPlaceholder')}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
-            isGenerating && (
+            <>
+              {/* Den Inhalt dieses Elements verwaltet qr-code-styling, nicht React */}
               <div
-                role="status"
-                className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background text-sm text-muted-foreground"
-              >
-                <Loader2 className="size-8 animate-spin text-green-500" aria-hidden="true" />
-                {t('preview.generating')}
-              </div>
-            )
+                ref={containerRef}
+                role="img"
+                aria-label={t('preview.code', { value })}
+                className="size-full [&>canvas]:size-full"
+              />
+              {hasError ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-card">
+                  <Alert variant="destructive">
+                    <CircleAlertIcon aria-hidden="true" />
+                    <AlertTitle>{t('preview.errorTitle')}</AlertTitle>
+                    <AlertDescription>{t('preview.error')}</AlertDescription>
+                  </Alert>
+                </div>
+              ) : (
+                isGenerating && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-background/70">
+                    <Spinner aria-label={t('preview.generating')} />
+                  </div>
+                )
+              )}
+            </>
           )}
         </div>
-        <ToggleSwitch
-          isOn={exportFormat === 'svg'}
-          onToggle={(isSvg) => setExportFormat(isSvg ? 'svg' : 'png')}
-          leftLabel="PNG"
-          rightLabel="SVG"
-          aria-label="PNG / SVG"
+      </div>
+
+      <div className="flex gap-2 p-4 sm:px-8">
+        <Segmented
+          label={t('preview.format')}
+          value={exportFormat}
+          onChange={setExportFormat}
+          options={exportFormats}
         />
         <Button
+          size="lg"
+          variant={downloadStatus === 'error' ? 'destructive' : 'default'}
           onClick={handleDownload}
-          disabled={hasError || isGenerating || downloadStatus === 'downloading'}
-          className={cn(
-            'h-12 w-full text-base',
-            downloadStatus === 'success' && 'bg-green-600 hover:bg-green-700',
-            downloadStatus === 'error' && 'bg-red-600 hover:bg-red-700',
-          )}
+          disabled={isEmpty || hasError || isGenerating || downloadStatus === 'downloading'}
+          className="flex-1"
         >
           {downloadStatus === 'downloading' ? (
-            <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+            <Spinner data-icon="inline-start" aria-hidden="true" />
           ) : (
-            <Download className="size-5" aria-hidden="true" />
+            <DownloadIcon data-icon="inline-start" aria-hidden="true" />
           )}
           {downloadLabel}
         </Button>
-      </CardContent>
-    </Card>
+      </div>
+    </>
   );
 };

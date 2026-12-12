@@ -8,7 +8,7 @@ import { Footer } from './Footer';
 import { QRGenerator } from './QRGenerator';
 
 export function App() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const language = i18n.language === 'en' ? 'en' : 'de';
 
   // Dokumentsprache und Meta-Tags folgen der gewählten Sprache
@@ -21,15 +21,15 @@ export function App() {
   }, [language]);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <>
       <a
         href="#main-content"
-        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 focus:not-sr-only focus:absolute focus:top-4 focus:left-4"
+        className="sr-only z-50 bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-0 focus:left-0"
       >
-        Zum Hauptinhalt
+        {t('a11y.skip')}
       </a>
       <QRGenerator />
       <Footer />
-    </div>
+    </>
   );
 }

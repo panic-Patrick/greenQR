@@ -1,8 +1,8 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldError, FieldLabel } from '@/components/ui/field';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 import type { FieldErrors, WiFiConfig } from '@/types/qr';
 import { SelectField, TextField } from './FormField';
@@ -18,7 +18,7 @@ export const WiFiForm = ({ config, onChange, errors }: WiFiFormProps) => {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="space-y-4">
+    <FieldGroup>
       <TextField
         id="wifi-ssid"
         label={`${t('form.wifi.ssid')} *`}
@@ -41,9 +41,9 @@ export const WiFiForm = ({ config, onChange, errors }: WiFiFormProps) => {
       />
 
       {config.security !== 'nopass' && (
-        <Field>
+        <Field data-invalid={!!errors.password}>
           <FieldLabel htmlFor="wifi-password">{t('form.wifi.password')} *</FieldLabel>
-          <InputGroup className="h-12">
+          <InputGroup>
             <InputGroupInput
               id="wifi-password"
               type={showPassword ? 'text' : 'password'}
@@ -52,15 +52,14 @@ export const WiFiForm = ({ config, onChange, errors }: WiFiFormProps) => {
               placeholder={t('form.wifi.passwordPlaceholder')}
               aria-invalid={!!errors.password}
               aria-describedby={errors.password ? 'wifi-password-error' : undefined}
-              className="h-full px-4 md:text-base"
             />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
-                size="icon-sm"
+                size="icon-xs"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={t(showPassword ? 'a11y.hidePassword' : 'a11y.showPassword')}
               >
-                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </InputGroupButton>
             </InputGroupAddon>
           </InputGroup>
@@ -76,6 +75,6 @@ export const WiFiForm = ({ config, onChange, errors }: WiFiFormProps) => {
         />
         <FieldLabel htmlFor="wifi-hidden">{t('form.wifi.hidden')}</FieldLabel>
       </Field>
-    </div>
+    </FieldGroup>
   );
 };

@@ -1,6 +1,6 @@
 export type QRType = 'url' | 'wifi' | 'vcard' | 'email';
 export type QRBodyShape = 'square' | 'dots' | 'rounded' | 'extra-rounded' | 'classy' | 'classy-rounded';
-export type QREyeShape = 'square' | 'circle' | 'extra-rounded' | 'classy' | 'classy-rounded' | 'dot';
+export type QREyeShape = 'square' | 'dot' | 'extra-rounded' | 'classy' | 'classy-rounded';
 
 export interface WiFiConfig {
   ssid: string;

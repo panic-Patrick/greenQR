@@ -1,6 +1,6 @@
 {
   "title": "GreenQR",
-  "subtitle": "Erstellen Sie schöne QR-Codes mit benutzerdefinierten Logos und Farben mit GreenQR",
+  "subtitle": "QR-Codes für Links, WLAN, Kontakte und E-Mails. Alles entsteht direkt in Ihrem Browser.",
   "types": {
     "url": "URL/Text",
     "wifi": "WLAN",
@@ -11,16 +11,10 @@
     "typeLabel": "QR-Code Typ",
     "urlLabel": "URL oder Text",
     "urlPlaceholder": "URL oder Text für QR-Code eingeben",
-    "urlError": "Bitte geben Sie eine gültige URL oder Text ein",
-    "logoLabel": "Zentrales Logo (Optional)",
-    "logoPlaceholder": "PNG, JPG oder JPEG hochladen (max. 50MB)",
-    "logoError": "Nur PNG-, JPG-, JPEG- und SVG-Dateien sind erlaubt.",
-    "resetToSunflower": "Zur Sonnenblume zurücksetzen",
-    "colorLabel": "QR-Code Farbe",
+    "logoLabel": "Logo in der Mitte",
+    "colorLabel": "QR-Code",
     "colorPlaceholder": "Hex-Farbe eingeben",
     "selectColor": "Farbe auswählen",
-    "languageLabel": "Sprache",
-    "darkModeLabel": "Dunkler Modus",
     "wifi": {
       "ssid": "Netzwerkname (SSID)",
       "ssidPlaceholder": "WLAN-Netzwerkname eingeben",
@@ -80,24 +74,26 @@
       "subjectPlaceholder": "E-Mail-Betreff eingeben",
       "body": "Nachricht",
       "bodyPlaceholder": "E-Mail-Nachricht eingeben"
-    }
+    },
+    "colorsLabel": "Farben",
+    "iconColorLabel": "Icon"
   },
   "preview": {
-    "title": "Vorschau",
     "generating": "QR-Code wird generiert...",
-    "download": " herunterladen",
-    "downloadSuccess": "QR-Code erfolgreich heruntergeladen!",
-    "downloadError": "Fehler beim Herunterladen des QR-Codes",
-    "error": "Fehler beim Generieren des QR-Codes",
-    "loading": "QR-Code wird geladen...",
-    "downloadButton": "QR-Code als PNG herunterladen",
-    "emptyPlaceholder": "Text eingeben, um QR-Code zu erstellen"
+    "download": "{{format}} herunterladen",
+    "downloadSuccess": "Heruntergeladen",
+    "downloadError": "Herunterladen fehlgeschlagen",
+    "error": "Der Inhalt ist zu lang für einen QR-Code. Bitte kürzen.",
+    "emptyPlaceholder": "Inhalt eingeben, dann erscheint hier Ihr QR-Code.",
+    "downloading": "Wird heruntergeladen …",
+    "format": "Dateiformat",
+    "code": "QR-Code für {{value}}",
+    "emptyTitle": "Noch kein Inhalt",
+    "errorTitle": "QR-Code nicht möglich"
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich",
     "invalidUrl": "Bitte geben Sie eine gültige URL ein",
-    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
-    "invalidHex": "Bitte geben Sie eine gültige Hex-Farbe ein",
     "fileTooLarge": "Dateigröße muss unter 50MB sein",
     "invalidFileType": "Nur PNG-, JPG-, JPEG- und SVG-Dateien sind erlaubt",
     "wifi": {
@@ -113,54 +109,78 @@
       "invalidWebsite": "Bitte geben Sie eine gültige Website-URL ein"
     }
   },
-  "languages": {
-    "en": "English",
-    "de": "Deutsch"
-  },
   "upload": {
-    "clickToUpload": "Klicken zum Hochladen",
-    "iconError": "Das Icon konnte nicht geladen werden",
-    "dragAndDrop": " Datei hierher ziehen",
-    "or": "oder",
-    "removeImage": "Bild entfernen",
+    "title": "Logo hierher ziehen oder hochladen",
+    "button": "Datei hochladen",
     "fileTypes": "PNG, JPG, JPEG, SVG (max. 50MB)"
   },
   "tips": {
     "wifi": {
-      "title": "WLAN QR-Code Tipps:",
+      "title": "WLAN QR-Code Tipps",
       "items": [
-        "• Verwenden Sie WPA/WPA2 für bessere Sicherheit",
-        "• Testen Sie den QR-Code vor dem Teilen",
-        "• Halten Sie Passwörter sicher"
+        "Verwenden Sie WPA/WPA2 für bessere Sicherheit",
+        "Testen Sie den QR-Code vor dem Teilen",
+        "Halten Sie Passwörter sicher"
       ]
     },
     "vcard": {
-      "title": "Kontakt QR-Code Tipps:",
+      "title": "Kontakt QR-Code Tipps",
       "items": [
-        "• Fügen Sie wichtige Kontaktinformationen hinzu",
-        "• Halten Sie Organisationsnamen kurz",
-        "• Testen Sie auf verschiedenen Geräten"
+        "Fügen Sie wichtige Kontaktinformationen hinzu",
+        "Halten Sie Organisationsnamen kurz",
+        "Testen Sie auf verschiedenen Geräten"
       ]
     },
     "email": {
-      "title": "E-Mail QR-Code Tipps:",
+      "title": "E-Mail QR-Code Tipps",
       "items": [
-        "• Halten Sie Betreffzeilen kurz",
-        "• Füllen Sie häufige Informationen voraus",
-        "• Testen Sie die E-Mail-Client-Kompatibilität"
+        "Halten Sie Betreffzeilen kurz",
+        "Füllen Sie häufige Informationen voraus",
+        "Testen Sie die E-Mail-Client-Kompatibilität"
       ]
     },
     "url": {
-      "title": "URL QR-Code Tipps:",
+      "title": "URL QR-Code Tipps",
       "items": [
-        "• Halten Sie URLs kurz für schnelleres Scannen",
-        "• Verwenden Sie kontrastreiche Farben",
-        "• Testen Sie auf verschiedenen Geräten",
-        "• Stellen Sie ausreichend Ruhezone um den Code sicher"
+        "Halten Sie URLs kurz für schnelleres Scannen",
+        "Verwenden Sie kontrastreiche Farben",
+        "Testen Sie auf verschiedenen Geräten",
+        "Stellen Sie ausreichend Ruhezone um den Code sicher"
       ]
     }
   },
   "footer": {
-    "createdBy": "Erstellt von"
+    "createdBy": "Erstellt von",
+    "privacy": "Datenschutz",
+    "imprint": "Impressum"
+  },
+  "logo": {
+    "choose": "Icon wählen",
+    "remove": "Logo entfernen",
+    "dialogTitle": "Icon wählen",
+    "cancel": "Abbrechen"
+  },
+  "style": {
+    "title": "Formen",
+    "body": "Module",
+    "eyeFrame": "Eckrahmen",
+    "eyeBall": "Eckpunkte",
+    "shapes": {
+      "square": "Quadratisch",
+      "dots": "Punkte",
+      "rounded": "Abgerundet",
+      "extra-rounded": "Extra rund",
+      "classy": "Klassisch",
+      "classy-rounded": "Klassisch rund",
+      "dot": "Rund"
+    }
+  },
+  "a11y": {
+    "skip": "Zum Hauptinhalt",
+    "language": "Sprache",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "removeEntry": "{{label}} entfernen",
+    "close": "Schließen"
   }
 }

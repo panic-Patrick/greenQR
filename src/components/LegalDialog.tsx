@@ -1,26 +1,41 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 interface LegalDialogProps {
-  trigger: string;
+  triggerKey: string;
   title: string;
   children: ReactNode;
 }
 
-export const LegalDialog = ({ trigger, title, children }: LegalDialogProps) => (
-  <Dialog>
-    <DialogTrigger
-      render={<Button variant="link" className="text-muted-foreground hover:text-foreground" />}
-      aria-label={`${title} öffnen`}
-    >
-      {trigger}
-    </DialogTrigger>
-    <DialogContent className="max-h-[90vh] overflow-y-auto p-6 sm:max-w-4xl">
-      <DialogHeader>
-        <DialogTitle className="text-2xl font-bold">{title}</DialogTitle>
-      </DialogHeader>
-      <div className="space-y-6 text-sm leading-relaxed text-gray-300">{children}</div>
-    </DialogContent>
-  </Dialog>
-);
+export const LegalDialog = ({ triggerKey, title, children }: LegalDialogProps) => {
+  const { t } = useTranslation();
+  // Ohne festes Ziel läge der Fokus auf dem ersten Link, und der Text öffnete sich gescrollt
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant="link" />}>{t(triggerKey)}</DialogTrigger>
+      <DialogContent className="sm:max-w-3xl" showCloseButton={false} initialFocus={closeRef}>
+        <DialogHeader>
+          <DialogTitle lang="de">{title}</DialogTitle>
+        </DialogHeader>
+        <div className="-mx-4 flex max-h-[70vh] flex-col gap-6 overflow-y-auto px-4" lang="de">
+          {children}
+        </div>
+        <DialogFooter>
+          <DialogClose ref={closeRef} render={<Button variant="outline" />}>{t('a11y.close')}</DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};

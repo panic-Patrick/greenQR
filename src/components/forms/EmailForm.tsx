@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { FieldGroup } from '@/components/ui/field';
 import type { EmailConfig, FieldErrors } from '@/types/qr';
 import { TextareaField, TextField } from './FormField';
 
@@ -12,7 +13,7 @@ export const EmailForm = ({ config, onChange, errors }: EmailFormProps) => {
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-4">
+    <FieldGroup>
       <TextField
         id="email-to"
         type="email"
@@ -37,6 +38,6 @@ export const EmailForm = ({ config, onChange, errors }: EmailFormProps) => {
         placeholder={t('form.email.bodyPlaceholder')}
         rows={4}
       />
-    </div>
+    </FieldGroup>
   );
 };

@@ -1,61 +1,51 @@
-import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { FieldTitle } from '@/components/ui/field';
+import { useTranslation } from 'react-i18next';
+import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { QRBodyShape, QREyeShape } from '@/types/qr';
-import { bodyShapeIcons, eyeBallShapeIcons, eyeFrameShapeIcons } from './shapeIcons';
+import { ShapePreview } from './ShapePreview';
 
-const bodyShapeLabels: Record<QRBodyShape, string> = {
-  square: 'Quadratisch',
-  dots: 'Punkte',
-  rounded: 'Abgerundet',
-  'extra-rounded': 'Extra Rund',
-  classy: 'Klassisch',
-  'classy-rounded': 'Klassisch Rund',
-};
+const bodyShapes: QRBodyShape[] = ['square', 'dots', 'rounded', 'extra-rounded', 'classy', 'classy-rounded'];
+const eyeShapes: QREyeShape[] = ['square', 'dot', 'extra-rounded', 'classy', 'classy-rounded'];
 
-const eyeShapeLabels: Record<QREyeShape, string> = {
-  square: 'Quadratisch',
-  circle: 'Rund',
-  'extra-rounded': 'Extra Rund',
-  classy: 'Klassisch',
-  'classy-rounded': 'Klassisch Rund',
-  dot: 'Punkte',
-};
-
-interface ShapeGroupProps<T extends string> {
+interface ShapeGroupProps<T extends QRBodyShape | QREyeShape> {
   title: string;
-  labels: Record<T, string>;
-  icons: Record<T, ReactNode>;
+  shapes: T[];
   value: T;
   onChange: (shape: T) => void;
+  renderPreview: (shape: T) => ReactNode;
 }
 
-const ShapeGroup = <T extends string>({ title, labels, icons, value, onChange }: ShapeGroupProps<T>) => (
-  <div className="space-y-1">
-    <FieldTitle>{title}</FieldTitle>
-    <ToggleGroup
-      aria-label={title}
-      value={[value]}
-      onValueChange={([shape]) => shape && onChange(shape as T)}
-      className="grid w-full grid-cols-6 bg-background p-2"
-    >
-      {(Object.keys(labels) as T[]).map((id) => (
-        <ToggleGroupItem
-          key={id}
-          value={id}
-          title={labels[id]}
-          aria-label={labels[id]}
-          className="h-auto min-w-0 border-2 border-transparent bg-muted p-1 hover:border-green-600 aria-pressed:border-green-400 aria-pressed:bg-card sm:p-2 [&_svg]:max-w-full [&_svg:not([class*='size-'])]:size-9"
-        >
-          {icons[id]}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
-  </div>
-);
+const ShapeGroup = <T extends QRBodyShape | QREyeShape>({ title, shapes, value, onChange, renderPreview }: ShapeGroupProps<T>) => {
+  const { t } = useTranslation();
+  const shapeLabel = (shape: QRBodyShape | QREyeShape) => t(`style.shapes.${shape}`);
+
+  return (
+    <FieldSet>
+      <FieldLegend variant="label">{title}</FieldLegend>
+      <ToggleGroup
+        variant="outline"
+        spacing={0}
+        aria-label={title}
+        value={[value]}
+        onValueChange={([shape]) => shape && onChange(shape as T)}
+        className="w-full"
+      >
+        {shapes.map((shape) => (
+          <ToggleGroupItem
+            key={shape}
+            value={shape}
+            title={shapeLabel(shape)}
+            aria-label={shapeLabel(shape)}
+            className="h-auto flex-1 py-3"
+          >
+            {renderPreview(shape)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </FieldSet>
+  );
+};
 
 interface QRStyleSelectorProps {
   bodyShape: QRBodyShape;
@@ -73,34 +63,33 @@ export const QRStyleSelector = ({
   onEyeFrameShapeChange,
   eyeBallShape,
   onEyeBallShapeChange,
-}: QRStyleSelectorProps) => (
-  <Collapsible>
-    <CollapsibleTrigger render={<Button variant="secondary" className="group h-9 w-full justify-between" />}>
-      QR-Code Styling
-      <ChevronDown className="transition-transform group-aria-expanded:rotate-180" aria-hidden="true" />
-    </CollapsibleTrigger>
-    <CollapsibleContent className="space-y-4 pt-4">
+}: QRStyleSelectorProps) => {
+  const { t } = useTranslation();
+  const current = { bodyShape, eyeFrameShape, eyeBallShape };
+
+  return (
+    <FieldGroup>
       <ShapeGroup
-        title="Körperform"
-        labels={bodyShapeLabels}
-        icons={bodyShapeIcons}
+        title={t('style.body')}
+        shapes={bodyShapes}
         value={bodyShape}
         onChange={onBodyShapeChange}
+        renderPreview={(shape) => <ShapePreview part="body" {...current} bodyShape={shape} />}
       />
       <ShapeGroup
-        title="Augenrahmen"
-        labels={eyeShapeLabels}
-        icons={eyeFrameShapeIcons(bodyShape)}
+        title={t('style.eyeFrame')}
+        shapes={eyeShapes}
         value={eyeFrameShape}
         onChange={onEyeFrameShapeChange}
+        renderPreview={(shape) => <ShapePreview part="eye" {...current} eyeFrameShape={shape} />}
       />
       <ShapeGroup
-        title="Augeninneres"
-        labels={eyeShapeLabels}
-        icons={eyeBallShapeIcons(bodyShape)}
+        title={t('style.eyeBall')}
+        shapes={eyeShapes}
         value={eyeBallShape}
         onChange={onEyeBallShapeChange}
+        renderPreview={(shape) => <ShapePreview part="eye" {...current} eyeBallShape={shape} />}
       />
-    </CollapsibleContent>
-  </Collapsible>
-);
+    </FieldGroup>
+  );
+};

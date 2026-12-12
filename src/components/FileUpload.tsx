@@ -1,5 +1,6 @@
-import { CloudUpload } from 'lucide-react';
-import { type ChangeEvent, type DragEvent, useState } from 'react';
+import type { IconDefinition } from '@fortawesome/free-solid-svg-icons';
+import { CloudUploadIcon } from 'lucide-react';
+import { type ChangeEvent, type DragEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,24 +12,41 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { FieldError, FieldTitle } from '@/components/ui/field';
-import { cn } from '@/lib/utils';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { Field, FieldError } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { iconShape, iconToSvg } from '@/utils/logo';
 import { validateImageFile } from '@/utils/validation';
-import { iconOptions, iconUrl } from './iconOptions';
+import { iconOptions } from './iconOptions';
 
-const actionClass = 'h-auto min-h-9 flex-1 px-3 py-2 whitespace-normal';
+const LibraryIcon = ({ icon }: { icon: IconDefinition }) => {
+  const { width, height, paths } = iconShape(icon);
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="size-6" fill="currentColor" aria-hidden="true">
+      {paths.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+};
 
 interface FileUploadProps {
-  label: string;
+  hasLogo: boolean;
   /** Erhält SVG-Quelltext oder, bei Pixelbildern, eine data-URL. */
   onSelect: (logo: string) => void;
-  onReset: () => void;
   onRemove: () => void;
 }
 
-export const FileUpload = ({ label, onSelect, onReset, onRemove }: FileUploadProps) => {
+export const FileUpload = ({ hasLogo, onSelect, onRemove }: FileUploadProps) => {
   const { t } = useTranslation();
-  const [dragActive, setDragActive] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
 
@@ -53,111 +71,82 @@ export const FileUpload = ({ label, onSelect, onReset, onRemove }: FileUploadPro
     event.target.value = '';
   };
 
-  const handleDrag = (event: DragEvent) => {
-    event.preventDefault();
-    setDragActive(event.type !== 'dragleave');
-  };
-
   const handleDrop = (event: DragEvent) => {
     event.preventDefault();
-    setDragActive(false);
     const file = event.dataTransfer.files[0];
     if (file) handleFile(file);
   };
 
-  const handleIconSelect = async (file: string) => {
+  const handleIconSelect = (icon: IconDefinition) => {
+    onSelect(iconToSvg(icon));
+    setErrorKey(null);
     setDialogOpen(false);
-    try {
-      const response = await fetch(iconUrl(file));
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      onSelect(await response.text());
-      setErrorKey(null);
-    } catch (error) {
-      console.error('Icon konnte nicht geladen werden:', error);
-      setErrorKey('upload.iconError');
-    }
   };
 
-  const clearErrorAnd = (action: () => void) => () => {
+  const handleRemove = () => {
     setErrorKey(null);
-    action();
+    onRemove();
   };
 
   return (
-    <div className="space-y-2">
-      <FieldTitle>{label}</FieldTitle>
+    <Field data-invalid={!!errorKey}>
+      <Empty className="border" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <CloudUploadIcon aria-hidden="true" />
+          </EmptyMedia>
+          <EmptyTitle>{t('upload.title')}</EmptyTitle>
+          <EmptyDescription>{t('upload.fileTypes')}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent className="flex-row flex-wrap justify-center">
+          <Input
+            ref={inputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/svg+xml"
+            onChange={handleFileChange}
+            aria-label={t('upload.button')}
+            className="hidden"
+          />
+          <Button
+            aria-describedby={errorKey ? 'file-error' : undefined}
+            onClick={() => inputRef.current?.click()}
+          >
+            {t('upload.button')}
+          </Button>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger render={<Button variant="outline" className={actionClass} />}>
-            {label} (Icon wählen)
-          </DialogTrigger>
-          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-xl font-bold">Icon auswählen</DialogTitle>
-            </DialogHeader>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-4">
-              {iconOptions.map((option) => (
-                <Button
-                  key={option.file}
-                  variant="outline"
-                  className="h-auto min-h-16 flex-col gap-1 p-2 text-xs"
-                  onClick={() => handleIconSelect(option.file)}
-                >
-                  {/* Als Maske, damit die schwarzen SVGs auf dunklem Grund sichtbar sind */}
-                  <span
-                    aria-hidden="true"
-                    className="size-8 bg-foreground"
-                    style={{ mask: `url(${iconUrl(option.file)}) center / contain no-repeat` }}
-                  />
-                  {option.label}
-                </Button>
-              ))}
-            </div>
-            <DialogFooter>
-              <DialogClose render={<Button variant="secondary" />}>Abbrechen</DialogClose>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger render={<Button variant="outline" />}>{t('logo.choose')}</DialogTrigger>
+            <DialogContent className="sm:max-w-3xl" showCloseButton={false}>
+              <DialogHeader>
+                <DialogTitle>{t('logo.dialogTitle')}</DialogTitle>
+              </DialogHeader>
+              <div className="-mx-4 grid max-h-[70vh] grid-cols-3 gap-2 overflow-y-auto px-4 py-1 sm:grid-cols-5">
+                {iconOptions.map(({ icon, label }) => (
+                  <Button
+                    key={label}
+                    variant="outline"
+                    className="h-auto flex-col py-3"
+                    onClick={() => handleIconSelect(icon)}
+                  >
+                    <LibraryIcon icon={icon} />
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              <DialogFooter>
+                <DialogClose render={<Button variant="outline" />}>{t('logo.cancel')}</DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
-        <Button variant="outline" className={actionClass} onClick={clearErrorAnd(onReset)}>
-          {t('form.resetToSunflower')}
-        </Button>
-
-        <Button variant="destructive" className={actionClass} onClick={clearErrorAnd(onRemove)}>
-          {t('upload.removeImage')}
-        </Button>
-      </div>
-
-      <label
-        className={cn(
-          'relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-input p-6 text-center text-sm text-muted-foreground transition-colors',
-          'focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 hover:border-green-500 hover:bg-green-900/20',
-          dragActive && 'border-green-500 bg-green-900/20',
-          errorKey && 'border-destructive',
-        )}
-        onDragEnter={handleDrag}
-        onDragOver={handleDrag}
-        onDragLeave={handleDrag}
-        onDrop={handleDrop}
-      >
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/svg+xml"
-          onChange={handleFileChange}
-          className="sr-only"
-          aria-describedby={errorKey ? 'file-error' : undefined}
-        />
-        <CloudUpload className="size-8" aria-hidden="true" />
-        <span>
-          <span className="block font-medium text-green-400">{t('upload.clickToUpload')}</span>
-          <span className="block">{t('upload.or')}</span>
-          <span className="block font-medium">{t('upload.dragAndDrop')}</span>
-        </span>
-        <span className="text-xs">{t('upload.fileTypes')}</span>
-      </label>
-
-      {errorKey && <FieldError id="file-error">{t(errorKey)}</FieldError>}
-    </div>
+          {hasLogo && (
+            <Button variant="destructive" onClick={handleRemove}>
+              {t('logo.remove')}
+            </Button>
+          )}
+        </EmptyContent>
+      </Empty>
+      <FieldError id="file-error">{errorKey && t(errorKey)}</FieldError>
+    </Field>
   );
 };

@@ -4,12 +4,12 @@ export const siteMeta: Record<Language, { title: string; description: string; ke
   de: {
     title: 'GreenQR - Erstellen Sie schöne QR-Codes',
     description:
-      'GreenQR - Professioneller QR-Code Generator mit benutzerdefinierten Logos, Farben und Dark Mode Unterstützung',
+      'GreenQR - Professioneller QR-Code Generator mit benutzerdefinierten Logos, Farben und Formen',
     keywords: 'QR-Code, Generator, benutzerdefiniertes Logo, Farben, Download, professionell',
   },
   en: {
     title: 'GreenQR - Create Beautiful QR Codes',
-    description: 'GreenQR - Professional QR Code Generator with custom logos, colors, and dark mode support',
+    description: 'GreenQR - Professional QR Code Generator with custom logos, colors, and shapes',
     keywords: 'QR code, generator, custom logo, colors, download, professional',
   },
 };

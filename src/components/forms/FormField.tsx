@@ -1,10 +1,15 @@
 import type { ComponentProps } from 'react';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-
-export const controlClass = 'h-12 px-4 md:text-base';
 
 interface BaseProps {
   id: string;
@@ -21,11 +26,10 @@ export const TextField = ({
   onValueChange,
   ...props
 }: ControlProps<'input'> & { error?: string }) => (
-  <Field>
+  <Field data-invalid={!!error}>
     <FieldLabel htmlFor={id}>{label}</FieldLabel>
     <Input
       id={id}
-      className={controlClass}
       aria-invalid={!!error}
       aria-describedby={error ? `${id}-error` : undefined}
       onChange={(e) => onValueChange(e.target.value)}
@@ -38,12 +42,7 @@ export const TextField = ({
 export const TextareaField = ({ id, label, onValueChange, ...props }: ControlProps<'textarea'>) => (
   <Field>
     <FieldLabel htmlFor={id}>{label}</FieldLabel>
-    <Textarea
-      id={id}
-      className="min-h-24 px-4 py-3 md:text-base"
-      onChange={(e) => onValueChange(e.target.value)}
-      {...props}
-    />
+    <Textarea id={id} onChange={(e) => onValueChange(e.target.value)} {...props} />
   </Field>
 );
 
@@ -57,15 +56,17 @@ export const SelectField = <T extends string>({ id, label, value, onValueChange,
   <Field>
     <FieldLabel htmlFor={id}>{label}</FieldLabel>
     <Select items={items} value={value} onValueChange={(next) => next && onValueChange(next)}>
-      <SelectTrigger id={id} className="w-full px-4 text-base data-[size=default]:h-12">
+      <SelectTrigger id={id}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {items.map((item) => (
-          <SelectItem key={item.value} value={item.value} className="py-2">
-            {item.label}
-          </SelectItem>
-        ))}
+        <SelectGroup>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
       </SelectContent>
     </Select>
   </Field>

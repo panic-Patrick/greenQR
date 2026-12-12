@@ -5,8 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-pt-sans), sans-serif;
-  --font-heading: var(--font-gruene-type), serif;
+  --font-sans: var(--font-archivo), sans-serif;
+  --font-heading: var(--font-archivo), sans-serif;
+  --font-wordmark: var(--font-handjet), sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -34,27 +35,27 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* GreenQR ist ausschließlich dunkel gestaltet; <html> trägt fest die Klasse "dark". */
+/* Ausschließlich dunkel; <html> trägt fest die Klasse "dark". Flächen trennen sich durch Tonwerte. */
 :root {
-  --background: #111827;
-  --foreground: #ffffff;
-  --card: #1f2937;
-  --card-foreground: #ffffff;
-  --popover: #1f2937;
-  --popover-foreground: #ffffff;
-  --primary: #1b5e20;
-  --primary-foreground: #ffffff;
-  --secondary: #374151;
-  --secondary-foreground: #ffffff;
-  --muted: #374151;
-  --muted-foreground: #9ca3af;
-  --accent: #374151;
-  --accent-foreground: #ffffff;
-  --destructive: #f87171;
-  --border: #374151;
-  --input: #4b5563;
-  --ring: #22c55e;
-  --radius: 0.5rem;
+  --background: #022c22;
+  --foreground: #ecfdf5;
+  --popover: #04382c;
+  --popover-foreground: #ecfdf5;
+  --card: #04382c;
+  --card-foreground: #ecfdf5;
+  --primary: #34d399;
+  --primary-foreground: #022c22;
+  --secondary: #064e3b;
+  --secondary-foreground: #ecfdf5;
+  --muted: #064e3b;
+  --muted-foreground: #8fc9b3;
+  --accent: #065f46;
+  --accent-foreground: #ecfdf5;
+  --destructive: #fca5a5;
+  --border: #065f46;
+  --input: #0b7a5a;
+  --ring: #6ee7b7;
+  --radius: 0rem;
 }
 
 @layer base {
@@ -63,27 +64,14 @@
   }
 
   html {
-    @apply scroll-smooth font-sans;
+    @apply font-sans;
+    color-scheme: dark;
+    /* Der shadcn-Stil "Lyra" ist klein gesetzt; die Grundgröße skaliert alle Komponenten gemeinsam */
+    font-size: 118.75%;
   }
 
   body {
     @apply bg-background text-foreground;
-    position: relative;
-    isolation: isolate;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* Sonnenblume im Hintergrund */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: url("../assets/Sonnenblume.svg") no-repeat center center;
-    background-size: 80vw 80vw;
-    opacity: 0.13;
-    pointer-events: none;
   }
 
   h1,
@@ -92,7 +80,8 @@
   h4,
   h5,
   h6 {
-    @apply font-heading;
+    @apply font-heading font-semibold;
+    font-stretch: 112%;
   }
 
   button:not(:disabled),
@@ -101,16 +90,31 @@
   }
 }
 
-/* Custom scrollbar */
+/* Eckige Scrollleiste; Firefox kennt nur die Farbangabe */
 ::-webkit-scrollbar {
-  width: 0.5rem;
+  width: 0.75rem;
+  height: 0.75rem;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--card);
+  background: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--input);
-  border-radius: 9999px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--input) var(--background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

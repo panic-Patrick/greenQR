@@ -1,17 +1,21 @@
 import { useTranslation } from 'react-i18next';
-import { ToggleSwitch } from './ToggleSwitch';
+import type { Language } from '@/i18n/meta';
+import { Segmented } from './Segmented';
+
+const languages = [
+  { value: 'de', label: 'DE' },
+  { value: 'en', label: 'EN' },
+] as const;
 
 export const LanguageSwitcher = () => {
-  const { i18n } = useTranslation();
-  const isEnglish = i18n.language === 'en';
+  const { t, i18n } = useTranslation();
 
   return (
-    <ToggleSwitch
-      isOn={isEnglish}
-      onToggle={(on) => i18n.changeLanguage(on ? 'en' : 'de')}
-      leftLabel="DE"
-      rightLabel="EN"
-      aria-label={isEnglish ? 'Zu Deutsch wechseln' : 'Switch to English'}
+    <Segmented<Language>
+      label={t('a11y.language')}
+      value={i18n.language === 'en' ? 'en' : 'de'}
+      onChange={(language) => i18n.changeLanguage(language)}
+      options={languages}
     />
   );
 };

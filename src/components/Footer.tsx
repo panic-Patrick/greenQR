@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import { buttonVariants } from '@/components/ui/button';
 import { ImprintModal } from './ImprintModal';
 import { PrivacyModal } from './PrivacyModal';
 
@@ -14,23 +15,23 @@ export const Footer = () => {
   const year = useSyncExternalStore(subscribe, getYear, getBuildYear);
 
   return (
-    <footer className="mt-8 w-full border-t py-4">
-      <nav className="flex justify-center gap-2" aria-label="Footer Navigation">
-        <PrivacyModal />
-        <ImprintModal />
-      </nav>
-      <p className="mt-4 text-center text-sm text-muted-foreground">
+    <footer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t px-4 py-3 text-xs text-muted-foreground sm:px-8 xl:px-12">
+      <p>
         {t('footer.createdBy')}{' '}
         <a
           href="https://me.kaempf.tech"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline transition-colors hover:text-foreground"
+          className={buttonVariants({ variant: 'link', className: 'px-0' })}
         >
           Patrick Kämpf
         </a>{' '}
         © {year}
       </p>
+      <nav className="flex" aria-label="Footer">
+        <PrivacyModal />
+        <ImprintModal />
+      </nav>
     </footer>
   );
 };

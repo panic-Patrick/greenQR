@@ -1,4 +1,4 @@
-# 🌻 GreenQR - QR Code Generator
+# GreenQR - QR Code Generator
 
 Ein moderner, benutzerfreundlicher QR-Code Generator mit umfangreichen Anpassungsmöglichkeiten und mehrsprachiger Unterstützung.
 
@@ -30,8 +30,8 @@ Ein moderner, benutzerfreundlicher QR-Code Generator mit umfangreichen Anpassung
   - Extra Rund
   - Klassisch
   - Klassisch Rund
-- **Eye Frame Shapes**: 6 verschiedene Rahmen-Formen für die Eckpunkte
-- **Eye Ball Shapes**: 6 verschiedene Innen-Formen für die Eckpunkte
+- **Eye Frame Shapes**: 5 verschiedene Rahmen-Formen für die Eckpunkte
+- **Eye Ball Shapes**: 5 verschiedene Innen-Formen für die Eckpunkte
 
 ### 🌐 Mehrsprachigkeit
 - **Deutsch** (Standard)
@@ -112,8 +112,8 @@ Klicken Sie auf "QR-Code als PNG herunterladen" um den fertigen QR-Code zu speic
 - **Styling**: Tailwind CSS 4
 - **QR-Code Generation**: qr-code-styling
 - **Internationalisierung**: i18next, react-i18next
-- **Icons**: Lucide React, Font Awesome (SVG-Dateien in `public/icons/`)
-- **Color Picker**: react-colorful
+- **Icons**: Lucide React (Oberfläche), Font Awesome (auswählbare Logos)
+- **Schriften**: Archivo und Handjet über `next/font`, beim Build geladen und selbst ausgeliefert
 
 ### Projektstruktur
 ```
@@ -129,11 +129,7 @@ src/
 ├── i18n/               # Internationalisierung
 ├── lib/                # shadcn-Hilfsfunktionen
 ├── types/              # TypeScript Typdefinitionen
-├── utils/              # Hilfsfunktionen
-└── assets/             # Schriften und Hintergrundbild
-public/
-├── icons/              # Auswählbare Logo-Icons
-└── sunflower.svg       # Favicon und Standard-Logo
+└── utils/              # Hilfsfunktionen
 ```
 
 ### Wichtige Komponenten
@@ -183,8 +179,8 @@ public/
 
 ### QR-Code Styling
 - **6 Body-Shapes**: Verschiedene Formen für QR-Code-Elemente
-- **6 Eye Frame Shapes**: Rahmen-Formen für Eckpunkte
-- **6 Eye Ball Shapes**: Innen-Formen für Eckpunkte
+- **5 Eye Frame Shapes**: Rahmen-Formen für Eckpunkte
+- **5 Eye Ball Shapes**: Innen-Formen für Eckpunkte
 - **Kombinierbar**: Alle Stile können beliebig kombiniert werden
 
 ## 🌍 Internationalisierung
@@ -257,13 +253,18 @@ Bitte erstellen Sie ein Issue mit:
 
 ## 📄 Lizenz
 
-Dieses Projekt ist unter der GPLv3-Lizenz lizenziert. Siehe die `LICENSE`-Datei für weitere Details.
+Copyright © 2025–2026 Patrick Kämpf
+
+GreenQR ist freie Software. Sie dürfen das Programm unter den Bedingungen der [GNU General Public License](LICENSE), Version 3 oder (nach Ihrer Wahl) jeder späteren Version, weitergeben und verändern (`GPL-3.0-or-later`). Es wird ohne jede Gewährleistung bereitgestellt.
+
+Wenn Sie GreenQR in einem eigenen Projekt verwenden, freuen wir uns über einen Hinweis auf den Urheber, etwa im Footer oder in der Dokumentation. Das ist eine Bitte, keine Lizenzbedingung.
 
 ## 🙏 Danksagungen
 
 - [qr-code-styling](https://github.com/kozakdenys/qr-code-styling) für die QR-Code-Generierung
 - [shadcn/ui](https://ui.shadcn.com/) für die UI-Komponenten
 - [Lucide React](https://lucide.dev/) für die Icons
+- [Font Awesome Free](https://fontawesome.com/) für die auswählbaren Logos (Icons: CC BY 4.0)
 - [Tailwind CSS](https://tailwindcss.com/) für das Styling-Framework
 
 ## 📞 Support
@@ -274,4 +275,4 @@ Bei Fragen oder Problemen:
 
 ---
 
-**GreenQR** - Erstellen Sie schöne QR-Codes mit benutzerdefinierten Logos und Farben 🌻 
+**GreenQR** - Erstellen Sie schöne QR-Codes mit benutzerdefinierten Logos und Farben 

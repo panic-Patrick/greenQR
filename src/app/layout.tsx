@@ -1,33 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import localFont from 'next/font/local';
-import Script from 'next/script';
+import { Archivo, Handjet } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { siteMeta } from '@/i18n/meta';
 import './globals.css';
 
-const ptSans = localFont({ src: '../assets/fonts/ptsans_regular.ttf', variable: '--font-pt-sans' });
-const grueneType = localFont({ src: '../assets/fonts/GrueneType.ttf', variable: '--font-gruene-type' });
+// next/font lädt die Schriften beim Build und liefert sie vom eigenen Server aus
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo' });
+const handjet = Handjet({ subsets: ['latin'], variable: '--font-handjet' });
 
-export const metadata: Metadata = {
-  ...siteMeta.de,
-  icons: { icon: '/sunflower.svg' },
-};
+export const metadata: Metadata = siteMeta.de;
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: '#022c22',
   colorScheme: 'dark',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="de" className={`dark ${ptSans.variable} ${grueneType.variable}`} data-scroll-behavior="smooth">
-      <body>
-        {children}
-        <Script
-          src="https://analytics.kaempf.dev/script.js"
-          data-website-id="5d61e5dc-e562-471d-a6f6-b932c8cdf1b0"
-        />
-      </body>
+    <html lang="de" className={`dark ${archivo.variable} ${handjet.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

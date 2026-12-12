@@ -1,25 +1,25 @@
 import { LegalDialog } from './LegalDialog';
 
 export const PrivacyModal = () => (
-  <LegalDialog trigger="Datenschutz" title="Datenschutzerklärung">
+  <LegalDialog triggerKey="footer.privacy" title="Datenschutzerklärung">
     <p className="text-muted-foreground">Stand: {new Date().toLocaleDateString()}</p>
 
     <section aria-labelledby="privacy-overview">
-      <h3 id="privacy-overview" className="text-xl font-semibold mb-3 text-foreground">1. Datenschutz auf einen Blick</h3>
+      <h3 id="privacy-overview" className="text-sm mb-2">1. Datenschutz auf einen Blick</h3>
 
-      <h4 className="text-lg font-medium mb-2 text-foreground">Allgemeine Hinweise</h4>
+      <h4 className="mb-2">Allgemeine Hinweise</h4>
       <p className="mb-4">
         Die folgenden Hinweise geben einen einfachen Überblick darüber, was mit Ihren personenbezogenen Daten passiert, wenn Sie diese Website besuchen. Personenbezogene Daten sind alle Daten, mit denen Sie persönlich identifiziert werden können. Ausführliche Informationen zum Thema Datenschutz entnehmen Sie unserer unter diesem Text aufgeführten Datenschutzerklärung.
       </p>
 
-      <h4 className="text-lg font-medium mb-2 text-foreground">Datenerfassung auf dieser Website</h4>
+      <h4 className="mb-2">Datenerfassung auf dieser Website</h4>
 
-      <h5 className="font-medium mb-2 text-foreground">Wer ist verantwortlich für die Datenerfassung auf dieser Website?</h5>
+      <h5 className="mb-2">Wer ist verantwortlich für die Datenerfassung auf dieser Website?</h5>
       <p className="mb-4">
         Die Datenverarbeitung auf dieser Website erfolgt durch den Websitebetreiber. Dessen Kontaktdaten können Sie dem Impressum dieser Website entnehmen.
       </p>
 
-      <h5 className="font-medium mb-2 text-foreground">Wie erfassen wir Ihre Daten?</h5>
+      <h5 className="mb-2">Wie erfassen wir Ihre Daten?</h5>
       <p className="mb-4">
         Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese mitteilen. Hierbei kann es sich z. B. um Daten handeln, die Sie in das Kontaktformular eingeben.
       </p>
@@ -27,22 +27,22 @@ export const PrivacyModal = () => (
         Andere Daten werden automatisch durch unsere IT-Systeme erfasst, wenn Sie die Website besuchen. Das sind vor allem technische Daten (z. B. Internetbrowser, Betriebssystem oder Uhrzeit des Seitenaufrufs). Die Erfassung dieser Daten erfolgt automatisch, sobald Sie diese Website betreten.
       </p>
 
-      <h5 className="font-medium mb-2 text-foreground">Wofür nutzen wir Ihre Daten?</h5>
+      <h5 className="mb-2">Wofür nutzen wir Ihre Daten?</h5>
       <p className="mb-4">
-        Ein Teil der Daten wird erhoben, um eine fehlerfreie Bereitstellung der Website zu gewährleisten. Andere Daten können zur Analyse Ihres Nutzerverhaltens verwendet werden.
+        Die Daten werden erhoben, um eine fehlerfreie Bereitstellung der Website zu gewährleisten.
       </p>
 
-      <h5 className="font-medium mb-2 text-foreground">Welche Rechte haben Sie bezüglich Ihrer Daten?</h5>
+      <h5 className="mb-2">Welche Rechte haben Sie bezüglich Ihrer Daten?</h5>
       <p className="mb-4">
         Sie haben jederzeit das Recht, unentgeltlich Auskunft über Herkunft, Empfänger und Zweck Ihrer gespeicherten personenbezogenen Daten zu erhalten. Sie haben außerdem ein Recht, die Berichtigung oder Löschung dieser Daten zu verlangen. Wenn Sie eine Einwilligung zur Datenverarbeitung erteilt haben, können Sie diese Einwilligung jederzeit für die Zukunft widerrufen. Außerdem haben Sie das Recht, unter bestimmten Umständen die Einschränkung der Verarbeitung Ihrer personenbezogenen Daten zu verlangen.
       </p>
     </section>
 
     <section aria-labelledby="privacy-hosting">
-      <h3 id="privacy-hosting" className="text-xl font-semibold mb-3 text-foreground">2. Hosting</h3>
+      <h3 id="privacy-hosting" className="text-sm mb-2">2. Hosting</h3>
       <p className="mb-4">Wir hosten die Inhalte unserer Website bei folgendem Anbieter:</p>
 
-      <h4 className="text-lg font-medium mb-2 text-foreground">Strato AG</h4>
+      <h4 className="mb-2">Strato AG</h4>
       <p className="mb-4">
         Diese Website wird bei der Strato AG gehostet. Anbieter ist die Strato AG, Pascalstraße 10, 10587 Berlin, Deutschland (nachfolgend &quot;Strato&quot;).
       </p>
@@ -59,13 +59,13 @@ export const PrivacyModal = () => (
         Wir haben mit Strato einen Auftragsverarbeitungsvertrag (AVV) geschlossen. Hierbei handelt es sich um einen datenschutzrechtlich vorgeschriebenen Vertrag, der gewährleistet, dass Strato die personenbezogenen Daten unserer Websitebesucher nur nach unseren Weisungen und unter Einhaltung der DSGVO verarbeitet.
       </p>
       <p className="mb-4">
-        Weitere Informationen zur Datenverarbeitung durch Strato finden Sie in der Datenschutzerklärung von Strato: <a href="https://www.strato.de/datenschutz/" className="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">https://www.strato.de/datenschutz/</a>
+        Weitere Informationen zur Datenverarbeitung durch Strato finden Sie in der Datenschutzerklärung von Strato: <a href="https://www.strato.de/datenschutz/" className="underline underline-offset-3 hover:text-foreground" target="_blank" rel="noopener noreferrer">https://www.strato.de/datenschutz/</a>
       </p>
     </section>
 
     <section aria-labelledby="privacy-general">
-      <h3 id="privacy-general" className="text-xl font-semibold mb-3 text-foreground">3. Allgemeine Hinweise und Pflichtinformationen</h3>
-      <h4 className="text-lg font-medium mb-2 text-foreground">Datenschutz</h4>
+      <h3 id="privacy-general" className="text-sm mb-2">3. Allgemeine Hinweise und Pflichtinformationen</h3>
+      <h4 className="mb-2">Datenschutz</h4>
       <p className="mb-4">
         Die Betreiber dieser Seiten nehmen den Schutz Ihrer persönlichen Daten sehr ernst. Wir behandeln Ihre personenbezogenen Daten vertraulich und entsprechend der gesetzlichen Datenschutzvorschriften sowie dieser Datenschutzerklärung.
       </p>
@@ -75,13 +75,13 @@ export const PrivacyModal = () => (
     </section>
 
     <section aria-labelledby="privacy-data-collection">
-      <h3 id="privacy-data-collection" className="text-xl font-semibold mb-3 text-foreground">4. Datenerfassung auf dieser Website</h3>
-      <h4 className="text-lg font-medium mb-2 text-foreground">Cookies und lokale Speicherung</h4>
+      <h3 id="privacy-data-collection" className="text-sm mb-2">4. Datenerfassung auf dieser Website</h3>
+      <h4 className="mb-2">Cookies und lokale Speicherung</h4>
       <p className="mb-4">
         Unsere Internetseiten verwenden so genannte &quot;Cookies&quot; und lokale Speichertechnologien. Cookies sind kleine Datenpakete und richten auf Ihrem Endgerät keinen Schaden an. Sie werden entweder vorübergehend für die Dauer einer Sitzung (Session-Cookies) oder dauerhaft (permanente Cookies) auf Ihrem Endgerät gespeichert.
       </p>
 
-      <h5 className="font-medium mb-2 text-foreground">Technisch notwendige Cookies und lokale Speicherung</h5>
+      <h5 className="mb-2">Technisch notwendige Cookies und lokale Speicherung</h5>
       <p className="mb-4">Wir verwenden folgende technisch notwendige Speichertechnologien:</p>
       <ul className="list-disc list-inside mb-4 space-y-1 ml-4">
         <li>Spracheinstellung: Speichert Ihre gewählte Sprache (Deutsch/Englisch) im lokalen Speicher Ihres Browsers</li>
@@ -97,8 +97,8 @@ export const PrivacyModal = () => (
     </section>
 
     <section aria-labelledby="privacy-plugins">
-      <h3 id="privacy-plugins" className="text-xl font-semibold mb-3 text-foreground">5. Plugins und Tools</h3>
-      <h4 className="text-lg font-medium mb-2 text-foreground">Lokale Schriftarten</h4>
+      <h3 id="privacy-plugins" className="text-sm mb-2">5. Plugins und Tools</h3>
+      <h4 className="mb-2">Lokale Schriftarten</h4>
       <p className="mb-4">
         Diese Seite nutzt zur einheitlichen Darstellung von Schriftarten lokale Schriftarten, die auf unserem Server gespeichert sind. Es werden keine externen Schriftarten von Drittanbietern geladen, wodurch keine Daten an externe Server übertragen werden.
       </p>

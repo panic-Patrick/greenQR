@@ -1,10 +1,10 @@
-import { Plus, X } from 'lucide-react';
+import { PlusIcon, XIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { FieldError, FieldTitle } from '@/components/ui/field';
+import { Field, FieldError, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import type { FieldErrors, VCardConfig } from '@/types/qr';
-import { controlClass, SelectField, TextareaField, TextField } from './FormField';
+import { SelectField, TextareaField, TextField } from './FormField';
 
 interface ListFieldProps {
   type: 'tel' | 'email';
@@ -17,45 +17,45 @@ interface ListFieldProps {
 }
 
 /** Liste gleichartiger Eingaben, z. B. mehrere Telefonnummern. */
-const ListField = ({ type, label, addLabel, placeholder, values, onChange, getError }: ListFieldProps) => (
-  <div className="space-y-2">
-    <div className="flex items-center justify-between">
-      <FieldTitle>{label}</FieldTitle>
-      <Button variant="ghost" size="sm" className="text-green-400" onClick={() => onChange([...values, ''])}>
-        <Plus aria-hidden="true" />
+const ListField = ({ type, label, addLabel, placeholder, values, onChange, getError }: ListFieldProps) => {
+  const { t } = useTranslation();
+
+  return (
+    <FieldSet>
+      <FieldLegend variant="label">{label}</FieldLegend>
+      {values.map((value, index) => {
+        const error = getError?.(index);
+        return (
+          <Field key={index} data-invalid={!!error}>
+            <div className="flex gap-2">
+              <Input
+                type={type}
+                value={value}
+                onChange={(e) => onChange(values.map((v, i) => (i === index ? e.target.value : v)))}
+                placeholder={placeholder}
+                aria-label={`${label} ${index + 1}`}
+                aria-invalid={!!error}
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => onChange(values.filter((_, i) => i !== index))}
+                aria-label={t('a11y.removeEntry', { label: `${label} ${index + 1}` })}
+              >
+                <XIcon aria-hidden="true" />
+              </Button>
+            </div>
+            <FieldError>{error}</FieldError>
+          </Field>
+        );
+      })}
+      <Button variant="outline" className="self-start" onClick={() => onChange([...values, ''])}>
+        <PlusIcon data-icon="inline-start" aria-hidden="true" />
         {addLabel}
       </Button>
-    </div>
-    {values.map((value, index) => {
-      const error = getError?.(index);
-      return (
-        <div key={index} className="space-y-2">
-          <div className="flex items-center gap-2">
-            <Input
-              type={type}
-              value={value}
-              onChange={(e) => onChange(values.map((v, i) => (i === index ? e.target.value : v)))}
-              placeholder={placeholder}
-              aria-label={`${label} ${index + 1}`}
-              aria-invalid={!!error}
-              className={controlClass}
-            />
-            <Button
-              variant="ghost"
-              size="icon-lg"
-              className="text-muted-foreground hover:text-destructive"
-              onClick={() => onChange(values.filter((_, i) => i !== index))}
-              aria-label={`${label} ${index + 1} entfernen`}
-            >
-              <X className="size-5" aria-hidden="true" />
-            </Button>
-          </div>
-          <FieldError>{error}</FieldError>
-        </div>
-      );
-    })}
-  </div>
-);
+    </FieldSet>
+  );
+};
 
 type TextKey = Exclude<keyof VCardConfig, 'phones' | 'emails' | 'titleType'>;
 
@@ -77,8 +77,8 @@ export const VCardForm = ({ config, onChange, errors }: VCardFormProps) => {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <FieldGroup>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <TextField {...fieldProps('firstName')} />
         <TextField {...fieldProps('lastName')} />
       </div>
@@ -98,7 +98,7 @@ export const VCardForm = ({ config, onChange, errors }: VCardFormProps) => {
         ]}
       />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <TextField {...fieldProps('organization')} />
         <TextField {...fieldProps('department')} />
       </div>
@@ -128,12 +128,12 @@ export const VCardForm = ({ config, onChange, errors }: VCardFormProps) => {
       <TextField {...fieldProps('website')} type="url" error={errors.website} />
       <TextField {...fieldProps('address')} />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
         <TextField {...fieldProps('city')} />
         <TextField {...fieldProps('state')} />
         <TextField {...fieldProps('zip')} />
         <TextField {...fieldProps('country')} />
       </div>
-    </div>
+    </FieldGroup>
   );
 };

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useDebounce } from '@/hooks/useDebounce';
 import type { EmailConfig, FieldErrors, QRBodyShape, QREyeShape, QRType, VCardConfig, WiFiConfig } from '@/types/qr';
 import { colorizeSvg, logoToDataUrl } from '@/utils/logo';
@@ -49,25 +50,20 @@ const initialEmailConfig: EmailConfig = {
   body: '',
 };
 
-const DEFAULT_LOGO_URL = '/sunflower.svg';
-
-/** Sonnenblume, kein Logo oder ein eigenes (SVG-Quelltext bzw. data-URL). */
-type Logo = { kind: 'default' } | { kind: 'none' } | { kind: 'custom'; source: string };
-
-const panelClass =
-  'bg-emerald-900/10 shadow-lg ring-emerald-800 backdrop-blur-sm sm:[--card-spacing:--spacing(6)]';
-
 export const QRGenerator = () => {
   const { t } = useTranslation();
 
   const [qrType, setQrType] = useState<QRType>('url');
+  // Fehler erst zeigen, wenn ein Feld verlassen wurde
+  const [touched, setTouched] = useState(false);
   const [url, setUrl] = useState('');
   const [wifiConfig, setWifiConfig] = useState(initialWiFiConfig);
   const [vcardConfig, setVcardConfig] = useState(initialVCardConfig);
   const [emailConfig, setEmailConfig] = useState(initialEmailConfig);
   const [color, setColor] = useState('#000000');
   const [iconColor, setIconColor] = useState('#000000');
-  const [logo, setLogo] = useState<Logo>({ kind: 'default' });
+  // SVG-Quelltext oder, bei Pixelbildern, eine data-URL
+  const [logo, setLogo] = useState<string | null>(null);
   const [bodyShape, setBodyShape] = useState<QRBodyShape>('square');
   const [eyeFrameShape, setEyeFrameShape] = useState<QREyeShape>('square');
   const [eyeBallShape, setEyeBallShape] = useState<QREyeShape>('square');
@@ -86,6 +82,7 @@ export const QRGenerator = () => {
   }, [qrType, url, wifiConfig, vcardConfig, emailConfig]);
 
   const errors = useMemo<FieldErrors>(() => {
+    if (!touched) return {};
     const validate = {
       url: () => validateUrl(url),
       wifi: () => validateWiFiConfig(wifiConfig),
@@ -93,100 +90,103 @@ export const QRGenerator = () => {
       email: () => validateEmailConfig(emailConfig),
     }[qrType];
     return Object.fromEntries(Object.entries(validate()).map(([field, key]) => [field, t(key)]));
-  }, [qrType, url, wifiConfig, vcardConfig, emailConfig, t]);
+  }, [touched, qrType, url, wifiConfig, vcardConfig, emailConfig, t]);
 
-  const logoUrl = useMemo(() => {
-    if (logo.kind === 'none') return undefined;
-    if (logo.kind === 'default') return DEFAULT_LOGO_URL;
-    return logoToDataUrl(colorizeSvg(logo.source, iconColor));
-  }, [logo, iconColor]);
+  const handleTypeChange = (type: QRType) => {
+    setQrType(type);
+    setTouched(false);
+  };
+
+  const logoUrl = useMemo(
+    () => (logo ? logoToDataUrl(colorizeSvg(logo, iconColor)) : undefined),
+    [logo, iconColor],
+  );
 
   const debouncedQrValue = useDebounce(qrValue, 300);
   const debouncedColor = useDebounce(color, 300);
   const isGenerating = debouncedQrValue !== qrValue || debouncedColor !== color;
 
   return (
-    <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-      <header className="mb-8 text-center">
-        <div className="mb-4 grid grid-cols-[1fr_auto_1fr] items-center">
-          <h1 className="col-start-2 text-4xl font-bold">{t('title')}</h1>
-          <div className="justify-self-end">
+    <main id="main-content" className="grid lg:grid-cols-2">
+      <div className="flex flex-col gap-8 px-4 py-6 sm:px-8 sm:py-8 xl:px-12">
+        <header className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <h1 className="font-wordmark text-6xl leading-none font-bold">{t('title')}</h1>
             <LanguageSwitcher />
           </div>
-        </div>
-        <p className="text-lg text-muted-foreground">{t('subtitle')}</p>
-      </header>
+          <p className="max-w-[46ch] text-sm text-muted-foreground">{t('subtitle')}</p>
+        </header>
 
-      <main id="main-content" className="grid items-start gap-8 lg:grid-cols-2">
-        <Card className={panelClass}>
-          <CardContent>
-            <form className="space-y-6" onSubmit={(e) => e.preventDefault()} aria-label="QR Code Einstellungen">
-              <QRTypeSelector selectedType={qrType} onTypeChange={setQrType} />
-
-              {qrType === 'url' && <URLForm value={url} onChange={setUrl} error={errors.url} />}
-              {qrType === 'wifi' && <WiFiForm config={wifiConfig} onChange={setWifiConfig} errors={errors} />}
-              {qrType === 'vcard' && <VCardForm config={vcardConfig} onChange={setVcardConfig} errors={errors} />}
-              {qrType === 'email' && <EmailForm config={emailConfig} onChange={setEmailConfig} errors={errors} />}
-
-              <FileUpload
-                label={t('form.logoLabel')}
-                onSelect={(source) => setLogo({ kind: 'custom', source })}
-                onReset={() => setLogo({ kind: 'default' })}
-                onRemove={() => setLogo({ kind: 'none' })}
-              />
-
-              <QRStyleSelector
-                bodyShape={bodyShape}
-                onBodyShapeChange={setBodyShape}
-                eyeFrameShape={eyeFrameShape}
-                onEyeFrameShapeChange={setEyeFrameShape}
-                eyeBallShape={eyeBallShape}
-                onEyeBallShapeChange={setEyeBallShape}
-              />
-
-              <div className="flex flex-col gap-4 sm:flex-row">
-                <ColorPicker color={color} onChange={setColor} label={t('form.colorLabel')} />
-                <ColorPicker
-                  color={iconColor}
-                  onChange={setIconColor}
-                  label={`${t('form.logoLabel')} (Icon-Farbe)`}
-                />
+        <form onSubmit={(e) => e.preventDefault()}>
+          <FieldGroup className="gap-8">
+            <Tabs value={qrType} onValueChange={(type) => handleTypeChange(type as QRType)} className="gap-5">
+              <QRTypeSelector />
+              <div onBlur={() => setTouched(true)}>
+                <TabsContent value="url">
+                  <URLForm value={url} onChange={setUrl} error={errors.url} />
+                </TabsContent>
+                <TabsContent value="wifi">
+                  <WiFiForm config={wifiConfig} onChange={setWifiConfig} errors={errors} />
+                </TabsContent>
+                <TabsContent value="vcard">
+                  <VCardForm config={vcardConfig} onChange={setVcardConfig} errors={errors} />
+                </TabsContent>
+                <TabsContent value="email">
+                  <EmailForm config={emailConfig} onChange={setEmailConfig} errors={errors} />
+                </TabsContent>
               </div>
-            </form>
-          </CardContent>
-        </Card>
+            </Tabs>
 
-        <section className="space-y-6 lg:sticky lg:top-8" aria-label="QR Code Vorschau">
-          <Card className={panelClass}>
-            <CardContent>
-              <QRCodePreview
-                value={debouncedQrValue}
-                color={debouncedColor}
-                logoUrl={logoUrl}
-                isGenerating={isGenerating}
-                bodyShape={bodyShape}
-                eyeFrameShape={eyeFrameShape}
-                eyeBallShape={eyeBallShape}
-              />
-            </CardContent>
-          </Card>
+          <FieldSet>
+            <FieldLegend>{t('form.logoLabel')}</FieldLegend>
+            <FileUpload hasLogo={logo !== null} onSelect={setLogo} onRemove={() => setLogo(null)} />
+          </FieldSet>
 
-          <Card className="bg-emerald-900/20 text-emerald-200 ring-emerald-800">
-            <CardHeader>
-              <CardTitle className="text-emerald-100">
-                <h2>{t(`tips.${qrType}.title`)}</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-1">
-                {(t(`tips.${qrType}.items`, { returnObjects: true }) as string[]).map((tip) => (
-                  <li key={tip}>{tip}</li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
+          <FieldSet>
+            <FieldLegend>{t('style.title')}</FieldLegend>
+            <QRStyleSelector
+              bodyShape={bodyShape}
+              onBodyShapeChange={setBodyShape}
+              eyeFrameShape={eyeFrameShape}
+              onEyeFrameShapeChange={setEyeFrameShape}
+              eyeBallShape={eyeBallShape}
+              onEyeBallShapeChange={setEyeBallShape}
+            />
+          </FieldSet>
+
+          <FieldSet>
+            <FieldLegend>{t('form.colorsLabel')}</FieldLegend>
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <ColorPicker color={color} onChange={setColor} label={t('form.colorLabel')} />
+              <ColorPicker color={iconColor} onChange={setIconColor} label={t('form.iconColorLabel')} />
+            </div>
+          </FieldSet>
+          </FieldGroup>
+        </form>
+      </div>
+
+      <div className="flex flex-col bg-card lg:sticky lg:top-0 lg:row-span-2 lg:h-screen">
+        <QRCodePreview
+          value={debouncedQrValue}
+          color={debouncedColor}
+          logoUrl={logoUrl}
+          isGenerating={isGenerating}
+          bodyShape={bodyShape}
+          eyeFrameShape={eyeFrameShape}
+          eyeBallShape={eyeBallShape}
+        />
+      </div>
+
+      <div className="px-4 py-8 sm:px-8 xl:px-12">
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm">{t(`tips.${qrType}.title`)}</h2>
+          <ul className="flex list-[square] flex-col gap-1 pl-5 text-sm text-muted-foreground">
+            {(t(`tips.${qrType}.items`, { returnObjects: true }) as string[]).map((tip) => (
+              <li key={tip}>{tip}</li>
+            ))}
+          </ul>
         </section>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 };

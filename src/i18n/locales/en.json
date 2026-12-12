@@ -122,6 +122,7 @@
   },
   "upload": {
     "clickToUpload": "Click to upload",
+    "iconError": "The icon could not be loaded",
     "dragAndDrop": " drag and drop",
     "or": "or",
     "removeImage": "Remove image",

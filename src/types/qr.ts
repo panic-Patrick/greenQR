@@ -1,8 +1,6 @@
 export type QRType = 'url' | 'wifi' | 'vcard' | 'email';
-export type QRPointStyle = 'square' | 'circle';
 export type QRBodyShape = 'square' | 'dots' | 'rounded' | 'extra-rounded' | 'classy' | 'classy-rounded';
-export type QREyeFrameShape = 'square' | 'circle' | 'extra-rounded' | 'classy' | 'classy-rounded';
-export type QREyeBallShape = 'square' | 'circle' | 'extra-rounded' | 'classy' | 'classy-rounded' | 'dot';
+export type QREyeShape = 'square' | 'circle' | 'extra-rounded' | 'classy' | 'classy-rounded' | 'dot';
 
 export interface WiFiConfig {
   ssid: string;
@@ -36,13 +34,5 @@ export interface EmailConfig {
   body: string;
 }
 
-export interface QRConfig {
-  type: QRType;
-  url: string;
-  wifi: WiFiConfig;
-  vcard: VCardConfig;
-  email: EmailConfig;
-  color: string;
-  logoFile: File | null;
-  pointStyle: QRPointStyle;
-}
+/** Fehlermeldungen je Feld, als Übersetzungsschlüssel bzw. übersetzter Text. */
+export type FieldErrors = Record<string, string>;

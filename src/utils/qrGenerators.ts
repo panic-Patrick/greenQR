@@ -1,4 +1,4 @@
-import { WiFiConfig, VCardConfig, EmailConfig } from '../types/qr';
+import type { WiFiConfig, VCardConfig, EmailConfig } from '@/types/qr';
 
 const escapeVCard = (text: string | undefined): string => {
   if (!text) return '';

@@ -1,89 +1,62 @@
+import type { EmailConfig, FieldErrors, VCardConfig, WiFiConfig } from '@/types/qr';
+
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml'];
+const MAX_IMAGE_SIZE = 50 * 1024 * 1024; // 50MB
+
 export const isValidUrl = (url: string): boolean => {
-  if (!url.trim()) {
-    return false;
-  }
-  try {
-    new URL(url);
-    return true;
-  } catch (_) {
-    try {
-      new URL(`https://${url}`);
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
+  if (!url.trim()) return false;
+  return URL.canParse(url) || URL.canParse(`https://${url}`);
 };
 
-export const isValidEmail = (email: string): boolean => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
+export const isValidEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+export const isValidHexColor = (hex: string): boolean => /^#[0-9a-fA-F]{6}$/.test(hex);
+
+/** Liefert den Übersetzungsschlüssel des Fehlers oder `null`, wenn die Datei in Ordnung ist. */
+export const validateImageFile = (file: File): string | null => {
+  if (!IMAGE_TYPES.includes(file.type)) return 'validation.invalidFileType';
+  if (file.size > MAX_IMAGE_SIZE) return 'validation.fileTooLarge';
+  return null;
 };
 
-export const isValidHexColor = (hex: string): boolean => {
-  const hexRegex = /^#[0-9a-fA-F]{6}$/;
-  return hexRegex.test(hex);
+export const validateUrl = (url: string): FieldErrors => {
+  if (!url.trim()) return { url: 'validation.required' };
+  if (url.startsWith('http') && !isValidUrl(url)) return { url: 'validation.invalidUrl' };
+  return {};
 };
 
-export const isValidImageFile = (file: File): boolean => {
-  const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
-  const maxSize = 10 * 1024 * 1024; // 10MB
-  
-  return validTypes.includes(file.type) && file.size <= maxSize;
-};
+export const validateWiFiConfig = (config: WiFiConfig): FieldErrors => {
+  const errors: FieldErrors = {};
 
-export const formatFileSize = (bytes: number): string => {
-  if (bytes === 0) return '0 B';
-  
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-};
-
-export const validateWiFiConfig = (config: any): Record<string, string> => {
-  const errors: Record<string, string> = {};
-  
-  if (!config.ssid?.trim()) {
+  if (!config.ssid.trim()) {
     errors.ssid = 'validation.wifi.ssidRequired';
   }
-  
-  if (config.security !== 'nopass' && !config.password?.trim()) {
+
+  if (config.security !== 'nopass' && !config.password.trim()) {
     errors.password = 'validation.wifi.passwordRequired';
   }
-  
+
   return errors;
 };
 
-export const validateVCardConfig = (config: any): Record<string, string> => {
-  const errors: Record<string, string> = {};
-  
-  // Validate emails if any are provided
-  if (config.emails?.length > 0) {
-    config.emails.forEach((email: string, index: number) => {
-      if (email && !isValidEmail(email)) {
-        errors[`emails.${index}`] = 'validation.vcard.invalidEmail';
-      }
-    });
-  }
-  
-  // Validate website if provided
+export const validateVCardConfig = (config: VCardConfig): FieldErrors => {
+  const errors: FieldErrors = {};
+
+  config.emails.forEach((email, index) => {
+    if (email && !isValidEmail(email)) {
+      errors[`emails.${index}`] = 'validation.vcard.invalidEmail';
+    }
+  });
+
   if (config.website && !isValidUrl(config.website)) {
     errors.website = 'validation.vcard.invalidWebsite';
   }
-  
+
   return errors;
 };
 
-export const validateEmailConfig = (config: any): Record<string, string> => {
-  const errors: Record<string, string> = {};
-  
-  if (!config.to?.trim()) {
-    errors.to = 'validation.email.recipientRequired';
-  } else if (!isValidEmail(config.to)) {
-    errors.to = 'validation.email.invalidRecipient';
-  }
-  
-  return errors;
+export const validateEmailConfig = (config: EmailConfig): FieldErrors => {
+  if (!config.to.trim()) return { to: 'validation.email.recipientRequired' };
+  if (!isValidEmail(config.to)) return { to: 'validation.email.invalidRecipient' };
+  return {};
 };

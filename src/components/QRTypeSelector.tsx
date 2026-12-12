@@ -1,51 +1,46 @@
-import React from 'react';
+import { Link, Mail, User, Wifi } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, Wifi, User, Mail } from 'lucide-react';
-import { QRType } from '../types/qr';
+import { FieldTitle } from '@/components/ui/field';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import type { QRType } from '@/types/qr';
+
+const types = [
+  { id: 'url', icon: Link },
+  { id: 'wifi', icon: Wifi },
+  { id: 'vcard', icon: User },
+  { id: 'email', icon: Mail },
+] satisfies { id: QRType; icon: typeof Link }[];
 
 interface QRTypeSelectorProps {
   selectedType: QRType;
   onTypeChange: (type: QRType) => void;
 }
 
-export const QRTypeSelector: React.FC<QRTypeSelectorProps> = ({
-  selectedType,
-  onTypeChange
-}) => {
+export const QRTypeSelector = ({ selectedType, onTypeChange }: QRTypeSelectorProps) => {
   const { t } = useTranslation();
 
-  const types = [
-    { id: 'url' as QRType, icon: Link, label: t('types.url') },
-    { id: 'wifi' as QRType, icon: Wifi, label: t('types.wifi') },
-    { id: 'vcard' as QRType, icon: User, label: t('types.vcard') },
-    { id: 'email' as QRType, icon: Mail, label: t('types.email') },
-  ];
-
   return (
-    <div className="mb-6">
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-        {t('form.typeLabel')}
-      </label>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {types.map(({ id, icon: Icon, label }) => (
-          <button
+    <div className="space-y-3">
+      <FieldTitle id="qr-type-label">{t('form.typeLabel')}</FieldTitle>
+      <ToggleGroup
+        variant="outline"
+        aria-labelledby="qr-type-label"
+        value={[selectedType]}
+        // Ein Klick auf den aktiven Typ liefert eine leere Auswahl und wird ignoriert
+        onValueChange={([type]) => type && onTypeChange(type as QRType)}
+        className="grid w-full grid-cols-2 gap-3 md:grid-cols-4"
+      >
+        {types.map(({ id, icon: Icon }) => (
+          <ToggleGroupItem
             key={id}
-            type="button"
-            onClick={() => onTypeChange(id)}
-            className={`
-              flex flex-col items-center justify-center p-4 rounded-lg border-2 transition-all duration-200
-              ${selectedType === id
-                ? 'border-green-500 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
-                : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-green-300 hover:bg-green-50 dark:hover:bg-green-900/10'
-              }
-              focus:ring-2 focus:ring-green-500 focus:ring-offset-2
-            `}
+            value={id}
+            className="h-auto flex-col gap-2 border-2 bg-card p-4 hover:border-green-300 aria-pressed:border-green-500 aria-pressed:bg-green-900/20 aria-pressed:text-green-300"
           >
-            <Icon className="w-6 h-6 mb-2" />
-            <span className="text-sm font-medium">{label}</span>
-          </button>
+            <Icon className="size-6" aria-hidden="true" />
+            {t(`types.${id}`)}
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </div>
   );
 };

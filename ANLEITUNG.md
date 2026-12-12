@@ -15,13 +15,13 @@ Diese Anleitung erklärt, welche Schritte notwendig sind, um diesen QR-Code-Gene
 
 Das Standard-Logo (die Sonnenblume) wird an mehreren Stellen verwendet. Um es zu ersetzen, müsst ihr die folgenden Dateien austauschen:
 
--   **Favicon (Browser-Tab-Icon):**
+-   **Favicon (Browser-Tab-Icon) und Standard-Logo im Generator:**
     -   Datei: `public/sunflower.svg`
-    -   Ersetzt diese Datei mit eurem eigenen Logo im SVG-Format. Behaltet den Dateinamen bei oder passt den Link in der `index.html` an.
+    -   Ersetzt diese Datei mit eurem eigenen Logo im SVG-Format. Behaltet den Dateinamen bei oder passt die Pfade in `src/app/layout.tsx` (Favicon) und `src/components/QRGenerator.tsx` (`DEFAULT_LOGO_URL`) an.
 
--   **Standard-Logo im Generator:**
+-   **Hintergrundbild der Seite:**
     -   Datei: `src/assets/Sonnenblume.svg`
-    -   Ersetzt auch diese Datei mit eurem Logo. Sie wird als Standard-Logo im QR-Code verwendet.
+    -   Ersetzt auch diese Datei mit eurem Logo. Sie erscheint groß und blass im Seitenhintergrund.
 
 ---
 
@@ -43,12 +43,15 @@ Dies ist ein sehr wichtiger Schritt, um die rechtlichen Anforderungen zu erfüll
 
 ### 3. Analytics-Tracking entfernen oder ersetzen
 
-In der `index.html` ist ein Tracking-Skript für eine Web-Analytics-Software eingebunden.
+In der Datei `src/app/layout.tsx` ist ein Tracking-Skript für eine Web-Analytics-Software eingebunden.
 
--   **Datei:** `index.html`
--   Sucht nach der folgenden Zeile und entfernt sie, oder ersetzt sie durch euer eigenes Analytics-Skript:
-    ```html
-    <script defer src="https://analytics.kaempf.dev/script.js" data-website-id="5d61e5dc-e562-471d-a6f6-b932c8cdf1b0"></script>
+-   **Datei:** `src/app/layout.tsx`
+-   Sucht nach dem folgenden Block und entfernt ihn, oder ersetzt ihn durch euer eigenes Analytics-Skript:
+    ```tsx
+    <Script
+      src="https://analytics.kaempf.dev/script.js"
+      data-website-id="5d61e5dc-e562-471d-a6f6-b932c8cdf1b0"
+    />
     ```
 
 ---
@@ -79,6 +82,8 @@ Um eure Änderungen zu testen, könnt ihr einen lokalen Entwicklungsserver start
     ```bash
     npm run dev
     ```
-5.  Öffnet euren Browser und geht zu der Adresse, die im Terminal angezeigt wird (normalerweise `http://localhost:5173`).
+5.  Öffnet euren Browser und geht zu der Adresse, die im Terminal angezeigt wird (normalerweise `http://localhost:3000`).
 
-Jetzt könnt ihr eure angepasste Version des QR-Code-Generators sehen. 
+Jetzt könnt ihr eure angepasste Version des QR-Code-Generators sehen.
+
+Zum Veröffentlichen baut ihr die Seite mit `npm run build` und ladet den Inhalt des Ordners `out/` auf euren Webspace. 

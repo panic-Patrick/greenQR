@@ -3,9 +3,9 @@
 Ein moderner, benutzerfreundlicher QR-Code Generator mit umfangreichen Anpassungsmöglichkeiten und mehrsprachiger Unterstützung.
 
 ![GreenQR](https://img.shields.io/badge/GreenQR-QR%20Generator-green)
-![React](https://img.shields.io/badge/React-18.2.0-blue)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.3.3-blue)
-![Vite](https://img.shields.io/badge/Vite-5.1.3-purple)
+![React](https://img.shields.io/badge/React-19-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-blue)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
 
 ## ✨ Features
 
@@ -69,12 +69,19 @@ npm install
 # Entwicklungsserver starten
 npm run dev
 
-# Für Produktion bauen
+# Für Produktion bauen (statische Dateien landen in out/)
 npm run build
 
 # Vorschau der Produktionsversion
 npm run preview
+
+# Code prüfen
+npm run lint
+npm run typecheck
 ```
+
+### Deployment
+`npm run build` erzeugt einen statischen Export im Ordner `out/`. Dessen Inhalt kann auf jeden Webspace hochgeladen werden, ein Node.js-Server ist nicht nötig.
 
 ## 📋 Verwendung
 
@@ -100,27 +107,33 @@ Klicken Sie auf "QR-Code als PNG herunterladen" um den fertigen QR-Code zu speic
 ## 🛠️ Technische Details
 
 ### Verwendete Technologien
-- **Frontend**: React 18.2.0 mit TypeScript
-- **Build Tool**: Vite 5.1.3
-- **Styling**: Tailwind CSS 3.4.1
-- **QR-Code Generation**: qrcode.react 3.1.0, qr-code-styling 1.9.2
-- **Internationalisierung**: i18next 23.8.2
-- **Icons**: Lucide React, FontAwesome
-- **Color Picker**: react-colorful 5.6.1
+- **Framework**: Next.js 16 (App Router, statischer Export) mit React 19 und TypeScript 6
+- **UI-Komponenten**: shadcn/ui auf Basis von Base UI
+- **Styling**: Tailwind CSS 4
+- **QR-Code Generation**: qr-code-styling
+- **Internationalisierung**: i18next, react-i18next
+- **Icons**: Lucide React, Font Awesome (SVG-Dateien in `public/icons/`)
+- **Color Picker**: react-colorful
 
 ### Projektstruktur
 ```
 src/
+├── app/                 # Next.js App Router (Layout, Seite, globals.css)
 ├── components/          # React-Komponenten
+│   ├── ui/             # shadcn/ui-Komponenten
 │   ├── forms/          # Formulare für verschiedene QR-Typen
 │   ├── QRGenerator.tsx # Hauptkomponente
 │   ├── QRCodePreview.tsx # QR-Code Vorschau
 │   └── ...
 ├── hooks/              # Custom React Hooks
 ├── i18n/               # Internationalisierung
+├── lib/                # shadcn-Hilfsfunktionen
 ├── types/              # TypeScript Typdefinitionen
 ├── utils/              # Hilfsfunktionen
-└── assets/             # Statische Assets
+└── assets/             # Schriften und Hintergrundbild
+public/
+├── icons/              # Auswählbare Logo-Icons
+└── sunflower.svg       # Favicon und Standard-Logo
 ```
 
 ### Wichtige Komponenten
@@ -164,7 +177,7 @@ src/
 
 ### Logo-Integration
 - **Unterstützte Formate**: PNG, JPG, JPEG, SVG
-- **Maximale Größe**: 10MB
+- **Maximale Größe**: 50MB
 - **Automatische Skalierung**: Optimale Größe für QR-Code
 - **Farbanpassung**: Individuelle Logo-Farben
 
@@ -221,10 +234,10 @@ src/
 - **Code Splitting**: Automatische Code-Aufteilung
 
 ### Browser-Unterstützung
-- **Chrome**: >= 90
-- **Firefox**: >= 88
-- **Safari**: >= 14
-- **Edge**: >= 90
+- **Chrome**: >= 111
+- **Firefox**: >= 128
+- **Safari**: >= 16.4
+- **Edge**: >= 111
 
 ## 🤝 Beitragen
 
@@ -248,8 +261,8 @@ Dieses Projekt ist unter der GPLv3-Lizenz lizenziert. Siehe die `LICENSE`-Datei 
 
 ## 🙏 Danksagungen
 
-- [qrcode.react](https://github.com/zpao/qrcode.react) für die QR-Code-Generierung
-- [qr-code-styling](https://github.com/kozakdenys/qr-code-styling) für das Styling
+- [qr-code-styling](https://github.com/kozakdenys/qr-code-styling) für die QR-Code-Generierung
+- [shadcn/ui](https://ui.shadcn.com/) für die UI-Komponenten
 - [Lucide React](https://lucide.dev/) für die Icons
 - [Tailwind CSS](https://tailwindcss.com/) für das Styling-Framework
 

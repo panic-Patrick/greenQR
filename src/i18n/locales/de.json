@@ -119,6 +119,7 @@
   },
   "upload": {
     "clickToUpload": "Klicken zum Hochladen",
+    "iconError": "Das Icon konnte nicht geladen werden",
     "dragAndDrop": " Datei hierher ziehen",
     "or": "oder",
     "removeImage": "Bild entfernen",

@@ -1,138 +1,81 @@
-import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from 'lucide-react';
-import { WiFiConfig } from '../../types/qr';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
+import type { FieldErrors, WiFiConfig } from '@/types/qr';
+import { SelectField, TextField } from './FormField';
 
 interface WiFiFormProps {
   config: WiFiConfig;
   onChange: (config: WiFiConfig) => void;
-  errors: Partial<Record<keyof WiFiConfig, string>>;
+  errors: FieldErrors;
 }
 
-export const WiFiForm: React.FC<WiFiFormProps> = ({ config, onChange, errors }) => {
+export const WiFiForm = ({ config, onChange, errors }: WiFiFormProps) => {
   const { t } = useTranslation();
-  const [showPassword, setShowPassword] = React.useState(false);
-
-  const handleChange = (field: keyof WiFiConfig, value: string | boolean) => {
-    onChange({ ...config, [field]: value });
-  };
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div className="space-y-4">
-      {/* SSID */}
-      <div>
-        <label 
-          htmlFor="wifi-ssid"
-          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-        >
-          {t('form.wifi.ssid')} *
-        </label>
-        <input
-          type="text"
-          id="wifi-ssid"
-          value={config.ssid}
-          onChange={(e) => handleChange('ssid', e.target.value)}
-          placeholder={t('form.wifi.ssidPlaceholder')}
-          className={`
-            w-full px-4 py-3 border rounded-lg
-            focus:ring-2 focus:ring-green-500 focus:border-green-500
-            transition-all duration-200
-            ${errors.ssid ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}
-            bg-white dark:bg-gray-800
-            text-gray-900 dark:text-white
-            placeholder-gray-500 dark:placeholder-gray-400
-          `}
-          aria-invalid={!!errors.ssid}
-        />
-        {errors.ssid && (
-          <p className="mt-2 text-sm text-red-600 dark:text-red-400">{t(errors.ssid)}</p>
-        )}
-      </div>
+      <TextField
+        id="wifi-ssid"
+        label={`${t('form.wifi.ssid')} *`}
+        value={config.ssid}
+        onValueChange={(ssid) => onChange({ ...config, ssid })}
+        placeholder={t('form.wifi.ssidPlaceholder')}
+        error={errors.ssid}
+      />
 
-      {/* Security Type */}
-      <div>
-        <label 
-          htmlFor="wifi-security"
-          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-        >
-          {t('form.wifi.security')}
-        </label>
-        <select
-          id="wifi-security"
-          value={config.security}
-          onChange={(e) => handleChange('security', e.target.value as WiFiConfig['security'])}
-          className="
-            w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg
-            focus:ring-2 focus:ring-green-500 focus:border-green-500
-            transition-all duration-200
-            bg-white dark:bg-gray-800
-            text-gray-900 dark:text-white
-          "
-        >
-          <option value="WPA">{t('form.wifi.wpa')}</option>
-          <option value="WEP">{t('form.wifi.wep')}</option>
-          <option value="nopass">{t('form.wifi.nopass')}</option>
-        </select>
-      </div>
+      <SelectField
+        id="wifi-security"
+        label={t('form.wifi.security')}
+        value={config.security}
+        onValueChange={(security) => onChange({ ...config, security })}
+        items={[
+          { value: 'WPA', label: t('form.wifi.wpa') },
+          { value: 'WEP', label: t('form.wifi.wep') },
+          { value: 'nopass', label: t('form.wifi.nopass') },
+        ]}
+      />
 
-      {/* Password */}
       {config.security !== 'nopass' && (
-        <div>
-          <label 
-            htmlFor="wifi-password"
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-          >
-            {t('form.wifi.password')} *
-          </label>
-          <div className="relative">
-            <input
-              type={showPassword ? 'text' : 'password'}
+        <Field>
+          <FieldLabel htmlFor="wifi-password">{t('form.wifi.password')} *</FieldLabel>
+          <InputGroup className="h-12">
+            <InputGroupInput
               id="wifi-password"
+              type={showPassword ? 'text' : 'password'}
               value={config.password}
-              onChange={(e) => handleChange('password', e.target.value)}
+              onChange={(e) => onChange({ ...config, password: e.target.value })}
               placeholder={t('form.wifi.passwordPlaceholder')}
-              className={`
-                w-full px-4 py-3 pr-12 border rounded-lg
-                focus:ring-2 focus:ring-green-500 focus:border-green-500
-                transition-all duration-200
-                ${errors.password ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}
-                bg-white dark:bg-gray-800
-                text-gray-900 dark:text-white
-                placeholder-gray-500 dark:placeholder-gray-400
-              `}
               aria-invalid={!!errors.password}
+              aria-describedby={errors.password ? 'wifi-password-error' : undefined}
+              className="h-full px-4 md:text-base"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-            </button>
-          </div>
-          {errors.password && (
-            <p className="mt-2 text-sm text-red-600 dark:text-red-400">{t(errors.password)}</p>
-          )}
-        </div>
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                size="icon-sm"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+          <FieldError id="wifi-password-error">{errors.password}</FieldError>
+        </Field>
       )}
 
-      {/* Hidden Network */}
-      <div className="flex items-center">
-        <input
-          type="checkbox"
+      <Field orientation="horizontal">
+        <Checkbox
           id="wifi-hidden"
           checked={config.hidden}
-          onChange={(e) => handleChange('hidden', e.target.checked)}
-          className="w-4 h-4 text-green-600 bg-gray-100 border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+          onCheckedChange={(hidden) => onChange({ ...config, hidden })}
         />
-        <label 
-          htmlFor="wifi-hidden"
-          className="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300"
-        >
-          {t('form.wifi.hidden')}
-        </label>
-      </div>
+        <FieldLabel htmlFor="wifi-hidden">{t('form.wifi.hidden')}</FieldLabel>
+      </Field>
     </div>
   );
 };

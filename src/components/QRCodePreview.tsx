@@ -1,137 +1,94 @@
-import React, { useRef, useEffect, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
+import type QRCodeStyling from 'qr-code-styling';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { downloadQRCode } from '../utils/qrcode';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import type { QRBodyShape, QREyeShape } from '@/types/qr';
+import { toUtf8ByteString } from '@/utils/logo';
 import { ToggleSwitch } from './ToggleSwitch';
-import { QRBodyShape, QREyeFrameShape, QREyeBallShape } from './QRStyleSelector';
-import QRCodeStyling from 'qr-code-styling';
+
+const SIZE = 256;
+
+// qr-code-styling kennt 'circle' nicht; 'dot' ist dort die runde Form
+const toCornerType = (shape: QREyeShape) => (shape === 'circle' ? 'dot' : shape);
+
+type DownloadStatus = 'idle' | 'downloading' | 'success' | 'error';
 
 interface QRCodePreviewProps {
   value: string;
   color: string;
-  iconSvg: string | null;
-  size: number;
+  /** Bild-URL oder data-URL; ohne Angabe entsteht ein Code ohne Logo. */
+  logoUrl?: string;
   isGenerating: boolean;
   bodyShape: QRBodyShape;
-  eyeFrameShape: QREyeFrameShape;
-  eyeBallShape: QREyeBallShape;
-  defaultLogoUrl?: string;
+  eyeFrameShape: QREyeShape;
+  eyeBallShape: QREyeShape;
 }
 
-function mapEyeFrameShape(shape: QREyeFrameShape): any {
-  // Allowed: 'square', 'extra-rounded', 'dot', 'classy', 'classy-rounded'
-  switch (shape) {
-    case 'square':
-    case 'extra-rounded':
-    case 'dot':
-    case 'classy':
-    case 'classy-rounded':
-      return shape;
-    // Map unsupported to closest
-    case 'circle':
-      return 'dot';
-    default:
-      return 'square';
-  }
-}
-
-function mapEyeBallShape(shape: QREyeBallShape): any {
-  // Allowed: 'dot', 'square', 'extra-rounded', 'classy', 'classy-rounded'
-  switch (shape) {
-    case 'dot':
-    case 'square':
-    case 'extra-rounded':
-    case 'classy':
-    case 'classy-rounded':
-      return shape;
-    // Map unsupported to closest
-    case 'circle':
-      return 'dot';
-    default:
-      return 'square';
-  }
-}
-
-export const QRCodePreview: React.FC<QRCodePreviewProps> = ({
+export const QRCodePreview = ({
   value,
   color,
-  iconSvg,
-  size,
+  logoUrl,
   isGenerating,
   bodyShape,
   eyeFrameShape,
   eyeBallShape,
-  defaultLogoUrl
-}) => {
+}: QRCodePreviewProps) => {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
-  const qrCodeRef = useRef<any>(null);
-  const [downloadStatus, setDownloadStatus] = useState<'idle' | 'downloading' | 'success' | 'error'>('idle');
+  const qrCodeRef = useRef<QRCodeStyling | null>(null);
+  const [hasError, setHasError] = useState(false);
+  const [downloadStatus, setDownloadStatus] = useState<DownloadStatus>('idle');
   const [exportFormat, setExportFormat] = useState<'png' | 'svg'>('png');
 
   useEffect(() => {
-    const currentContainer = containerRef.current;
-    if (!currentContainer) return;
-    
-    let isMounted = true;
-    const createQRCode = (image: string | undefined) => {
-      if (!isMounted) return;
-      
-      // Force UTF-8 encoding for special characters
-      const utf8Value = unescape(encodeURIComponent(value));
+    let cancelled = false;
 
-      qrCodeRef.current = new QRCodeStyling({
-        width: size,
-        height: size,
-        data: utf8Value,
+    const render = async () => {
+      // Erst im Browser laden: die Bibliothek benötigt das DOM
+      const { default: QRCodeStyling } = await import('qr-code-styling');
+      const container = containerRef.current;
+      if (cancelled || !container) return;
+
+      container.replaceChildren();
+      qrCodeRef.current = null;
+
+      const qrCode = new QRCodeStyling({
+        width: SIZE,
+        height: SIZE,
+        data: toUtf8ByteString(value),
         type: 'svg',
-        dotsOptions: {
-          color: color,
-          type: bodyShape,
-        },
-        cornersSquareOptions: {
-          type: mapEyeFrameShape(eyeFrameShape),
-        },
-        cornersDotOptions: {
-          type: mapEyeBallShape(eyeBallShape),
-        },
-        image,
-        imageOptions: {
-          crossOrigin: 'anonymous',
-          margin: 2,
-        },
-        qrOptions: {
-          errorCorrectionLevel: 'H',
-          mode: 'Byte',
-        },
+        dotsOptions: { color, type: bodyShape },
+        cornersSquareOptions: { type: toCornerType(eyeFrameShape) },
+        cornersDotOptions: { type: toCornerType(eyeBallShape) },
+        image: logoUrl,
+        imageOptions: { crossOrigin: 'anonymous', margin: 2 },
+        qrOptions: { errorCorrectionLevel: 'H', mode: 'Byte' },
       });
-      currentContainer.innerHTML = '';
-      qrCodeRef.current.append(currentContainer);
+      qrCode.append(container);
+      qrCodeRef.current = qrCode;
+      setHasError(false);
     };
-    if (iconSvg) {
-      // Prüfen, ob es sich um eine Base64-Bild-URL handelt
-      if (iconSvg.startsWith('data:image/')) {
-        createQRCode(iconSvg);
-      } else {
-        // SVG-String als Data-URL
-        const svgBase64 = btoa(unescape(encodeURIComponent(iconSvg)));
-        const dataUrl = `data:image/svg+xml;base64,${svgBase64}`;
-        createQRCode(dataUrl);
-      }
-    } else if (defaultLogoUrl) {
-      createQRCode(window.location.origin + defaultLogoUrl);
-    } else {
-      createQRCode(undefined);
-    }
-    return () => { isMounted = false; };
-  }, [value, color, size, bodyShape, eyeFrameShape, eyeBallShape, iconSvg, defaultLogoUrl]);
+
+    render().catch((error) => {
+      // z. B. wenn der Inhalt nicht mehr in einen QR-Code passt
+      console.error('QR-Code konnte nicht erzeugt werden:', error);
+      if (!cancelled) setHasError(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [value, color, logoUrl, bodyShape, eyeFrameShape, eyeBallShape]);
 
   const handleDownload = async () => {
     if (!qrCodeRef.current) return;
     setDownloadStatus('downloading');
     try {
-      const timestamp = new Date().toISOString().slice(0, 10);
-      await qrCodeRef.current.download({ name: `qrcode-${timestamp}`, extension: exportFormat });
+      const date = new Date().toISOString().slice(0, 10);
+      await qrCodeRef.current.download({ name: `qrcode-${date}`, extension: exportFormat });
       setDownloadStatus('success');
       setTimeout(() => setDownloadStatus('idle'), 2000);
     } catch (error) {
@@ -141,97 +98,79 @@ export const QRCodePreview: React.FC<QRCodePreviewProps> = ({
     }
   };
 
-  const getDownloadButtonText = () => {
-    switch (downloadStatus) {
-      case 'downloading':
-        return 'Downloading...';
-      case 'success':
-        return t('preview.downloadSuccess');
-      case 'error':
-        return t('preview.downloadError');
-      default:
-        return `${exportFormat.toUpperCase()} ${t('preview.download')}`;
-    }
-  };
-
-  const getDownloadButtonClass = () => {
-    switch (downloadStatus) {
-      case 'success':
-        return 'bg-green-600 hover:bg-green-700 text-white';
-      case 'error':
-        return 'bg-red-600 hover:bg-red-700 text-white';
-      default:
-        return 'bg-green-700 hover:bg-green-800 text-white';
-    }
-  };
-
   if (!value.trim()) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center border border-gray-200 dark:border-gray-700" role="status" aria-label="Empty QR Code">
-        <div className="w-64 h-64 mx-auto bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-          <p className="text-gray-500 dark:text-gray-400 text-sm">
+      <Card>
+        <CardContent>
+          <div className="mx-auto flex size-64 max-w-full items-center justify-center rounded-lg bg-muted p-4 text-center text-sm text-muted-foreground">
             {t('preview.emptyPlaceholder')}
-          </p>
-        </div>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
+  const downloadLabel = {
+    idle: `${exportFormat.toUpperCase()} ${t('preview.download')}`,
+    downloading: 'Downloading...',
+    success: t('preview.downloadSuccess'),
+    error: t('preview.downloadError'),
+  }[downloadStatus];
+
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700" role="region" aria-label="QR Code Preview">
-      <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-        {t('preview.title')}
-      </h3>
-      <div 
-        ref={containerRef}
-        className="relative aspect-square w-full max-w-[256px] mx-auto mb-4 bg-white rounded-lg overflow-hidden"
-        role="img"
-        aria-label={`QR Code for ${value}`}
-        style={{ minHeight: size, minWidth: size }}
-      >
-        {isGenerating && (
-          <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-gray-900" role="status" aria-label="Generating QR Code">
-            <div className="text-center">
-              <Loader2 className="w-8 h-8 animate-spin text-green-600 mx-auto mb-2" aria-hidden="true" />
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                {t('preview.generating')}
-              </p>
+    <Card className="sm:[--card-spacing:--spacing(6)]">
+      <CardHeader>
+        <CardTitle className="text-lg font-bold">
+          <h2>{t('preview.title')}</h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="relative mx-auto size-64 overflow-hidden rounded-lg bg-white">
+          {/* Den Inhalt dieses Elements verwaltet qr-code-styling, nicht React */}
+          <div ref={containerRef} role="img" aria-label={`QR Code for ${value}`} className="size-full" />
+          {hasError ? (
+            <div
+              role="alert"
+              className="absolute inset-0 flex items-center justify-center bg-muted p-4 text-center text-sm text-destructive"
+            >
+              {t('preview.error')}
             </div>
-          </div>
-        )}
-      </div>
-      <div className="space-y-4">
-        {/* Format Selection */}
-        <div className="flex justify-center">
-          <ToggleSwitch
-            isOn={exportFormat === 'svg'}
-            onToggle={() => setExportFormat(exportFormat === 'png' ? 'svg' : 'png')}
-            leftLabel="PNG"
-            rightLabel="SVG"
-          />
+          ) : (
+            isGenerating && (
+              <div
+                role="status"
+                className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background text-sm text-muted-foreground"
+              >
+                <Loader2 className="size-8 animate-spin text-green-500" aria-hidden="true" />
+                {t('preview.generating')}
+              </div>
+            )
+          )}
         </div>
-        {/* Download Button */}
-        <button
+        <ToggleSwitch
+          isOn={exportFormat === 'svg'}
+          onToggle={(isSvg) => setExportFormat(isSvg ? 'svg' : 'png')}
+          leftLabel="PNG"
+          rightLabel="SVG"
+          aria-label="PNG / SVG"
+        />
+        <Button
           onClick={handleDownload}
-          disabled={!value.trim() || isGenerating || downloadStatus === 'downloading'}
-          className={`
-            w-full px-6 py-3 rounded-lg font-medium
-            flex items-center justify-center space-x-2
-            transition-all duration-200
-            disabled:opacity-50 disabled:cursor-not-allowed
-            focus:ring-2 focus:ring-green-500 focus:ring-offset-2
-            ${getDownloadButtonClass()}
-          `}
-          aria-label={t('preview.downloadButton')}
+          disabled={hasError || isGenerating || downloadStatus === 'downloading'}
+          className={cn(
+            'h-12 w-full text-base',
+            downloadStatus === 'success' && 'bg-green-600 hover:bg-green-700',
+            downloadStatus === 'error' && 'bg-red-600 hover:bg-red-700',
+          )}
         >
           {downloadStatus === 'downloading' ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 className="size-5 animate-spin" aria-hidden="true" />
           ) : (
-            <Download className="w-5 h-5" />
+            <Download className="size-5" aria-hidden="true" />
           )}
-          <span>{getDownloadButtonText()}</span>
-        </button>
-      </div>
-    </div>
+          {downloadLabel}
+        </Button>
+      </CardContent>
+    </Card>
   );
 };

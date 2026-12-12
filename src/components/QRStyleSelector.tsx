@@ -1,95 +1,85 @@
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import type { QRBodyShape, QREyeShape } from '@/types/qr';
+import type { QRShapes } from '@/types/qr';
 import { ShapePreview } from './ShapePreview';
 
-const bodyShapes: QRBodyShape[] = ['square', 'dots', 'rounded', 'extra-rounded', 'classy', 'classy-rounded'];
-const eyeShapes: QREyeShape[] = ['square', 'dot', 'extra-rounded', 'classy', 'classy-rounded'];
+// Nur Formen, die im Test mit zwei Decodern zuverlässig lesbar waren. Bewusst ausgelassen:
+// Raute und Stern (Module), "pinched-square" (Ecken) sowie Raute, Stern, Herz und
+// Hashtag (Eckpunkte).
+const cornerShapes = [
+  'square',
+  'rounded-sm',
+  'rounded',
+  'rounded-lg',
+  'circle',
+  'inpoint-sm',
+  'inpoint',
+  'inpoint-lg',
+  'outpoint-sm',
+  'outpoint',
+  'outpoint-lg',
+  'leaf-sm',
+  'leaf',
+  'leaf-lg',
+] as const;
 
-interface ShapeGroupProps<T extends QRBodyShape | QREyeShape> {
-  title: string;
-  shapes: T[];
-  value: T;
-  onChange: (shape: T) => void;
-  renderPreview: (shape: T) => ReactNode;
-}
+const shapes = {
+  module: [
+    'square',
+    'square-sm',
+    'pinched-square',
+    'rounded',
+    'leaf',
+    'vertical-line',
+    'horizontal-line',
+    'circuit-board',
+    'circle',
+    'heart',
+    'hashtag',
+  ],
+  outer: cornerShapes,
+  inner: [...cornerShapes, 'microchip'],
+} as const satisfies { [Part in keyof QRShapes]: readonly QRShapes[Part][] };
 
-const ShapeGroup = <T extends QRBodyShape | QREyeShape>({ title, shapes, value, onChange, renderPreview }: ShapeGroupProps<T>) => {
-  const { t } = useTranslation();
-  const shapeLabel = (shape: QRBodyShape | QREyeShape) => t(`style.shapes.${shape}`);
-
-  return (
-    <FieldSet>
-      <FieldLegend variant="label">{title}</FieldLegend>
-      <ToggleGroup
-        variant="outline"
-        spacing={0}
-        aria-label={title}
-        value={[value]}
-        onValueChange={([shape]) => shape && onChange(shape as T)}
-        className="w-full"
-      >
-        {shapes.map((shape) => (
-          <ToggleGroupItem
-            key={shape}
-            value={shape}
-            title={shapeLabel(shape)}
-            aria-label={shapeLabel(shape)}
-            className="h-auto flex-1 py-3"
-          >
-            {renderPreview(shape)}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </FieldSet>
-  );
-};
+const parts = ['module', 'outer', 'inner'] as const;
 
 interface QRStyleSelectorProps {
-  bodyShape: QRBodyShape;
-  onBodyShapeChange: (shape: QRBodyShape) => void;
-  eyeFrameShape: QREyeShape;
-  onEyeFrameShapeChange: (shape: QREyeShape) => void;
-  eyeBallShape: QREyeShape;
-  onEyeBallShapeChange: (shape: QREyeShape) => void;
+  value: QRShapes;
+  onChange: (value: QRShapes) => void;
 }
 
-export const QRStyleSelector = ({
-  bodyShape,
-  onBodyShapeChange,
-  eyeFrameShape,
-  onEyeFrameShapeChange,
-  eyeBallShape,
-  onEyeBallShapeChange,
-}: QRStyleSelectorProps) => {
+export const QRStyleSelector = ({ value, onChange }: QRStyleSelectorProps) => {
   const { t } = useTranslation();
-  const current = { bodyShape, eyeFrameShape, eyeBallShape };
 
   return (
     <FieldGroup>
-      <ShapeGroup
-        title={t('style.body')}
-        shapes={bodyShapes}
-        value={bodyShape}
-        onChange={onBodyShapeChange}
-        renderPreview={(shape) => <ShapePreview part="body" {...current} bodyShape={shape} />}
-      />
-      <ShapeGroup
-        title={t('style.eyeFrame')}
-        shapes={eyeShapes}
-        value={eyeFrameShape}
-        onChange={onEyeFrameShapeChange}
-        renderPreview={(shape) => <ShapePreview part="eye" {...current} eyeFrameShape={shape} />}
-      />
-      <ShapeGroup
-        title={t('style.eyeBall')}
-        shapes={eyeShapes}
-        value={eyeBallShape}
-        onChange={onEyeBallShapeChange}
-        renderPreview={(shape) => <ShapePreview part="eye" {...current} eyeBallShape={shape} />}
-      />
+      {parts.map((part) => (
+        <FieldSet key={part}>
+          <FieldLegend variant="label">{t(`style.${part}`)}</FieldLegend>
+          <ToggleGroup
+            variant="outline"
+            spacing={1}
+            aria-label={t(`style.${part}`)}
+            value={[value[part]]}
+            // Ein Klick auf die aktive Form liefert eine leere Auswahl und wird ignoriert
+            onValueChange={([shape]) => shape && onChange({ ...value, [part]: shape })}
+            className="grid w-full grid-cols-5 sm:grid-cols-8"
+          >
+            {shapes[part].map((shape) => (
+              <ToggleGroupItem
+                key={shape}
+                value={shape}
+                title={t(`style.shapes.${shape}`)}
+                aria-label={t(`style.shapes.${shape}`)}
+                className="h-auto py-2"
+              >
+                <ShapePreview part={part} {...value} {...{ [part]: shape }} />
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </FieldSet>
+      ))}
     </FieldGroup>
   );
 };

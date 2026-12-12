@@ -1,10 +1,31 @@
-import { useMemo, useState } from 'react';
+import { TriangleAlertIcon } from 'lucide-react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from '@/components/ui/field';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
-import { useDebounce } from '@/hooks/useDebounce';
-import type { EmailConfig, FieldErrors, QRBodyShape, QREyeShape, QRType, VCardConfig, WiFiConfig } from '@/types/qr';
-import { colorizeSvg, logoToDataUrl } from '@/utils/logo';
+import type {
+  EmailConfig,
+  FieldErrors,
+  Logo,
+  QRColors,
+  QRFrame,
+  QRShapes,
+  QRType,
+  VCardConfig,
+  WiFiConfig,
+} from '@/types/qr';
+import { isHardToScan } from '@/utils/color';
 import { generateEmailString, generateVCardString, generateWiFiString } from '@/utils/qrGenerators';
 import { validateEmailConfig, validateUrl, validateVCardConfig, validateWiFiConfig } from '@/utils/validation';
 import { ColorPicker } from './ColorPicker';
@@ -13,10 +34,12 @@ import { EmailForm } from './forms/EmailForm';
 import { URLForm } from './forms/URLForm';
 import { VCardForm } from './forms/VCardForm';
 import { WiFiForm } from './forms/WiFiForm';
+import { FrameSelector } from './FrameSelector';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { QRCodePreview } from './QRCodePreview';
 import { QRStyleSelector } from './QRStyleSelector';
 import { QRTypeSelector } from './QRTypeSelector';
+import { Segmented } from './Segmented';
 
 const initialWiFiConfig: WiFiConfig = {
   ssid: '',
@@ -50,6 +73,12 @@ const initialEmailConfig: EmailConfig = {
   body: '',
 };
 
+const initialShapes: QRShapes = { module: 'square', outer: 'square', inner: 'square' };
+
+const initialColors: QRColors = { fill: 'solid', code: '#000000', gradientEnd: '#047857', background: '#FFFFFF', transparent: false, icon: '#000000' };
+
+const initialFrame: QRFrame = { style: 'none', text: 'Scan me!', color: '#000000' };
+
 export const QRGenerator = () => {
   const { t } = useTranslation();
 
@@ -60,13 +89,10 @@ export const QRGenerator = () => {
   const [wifiConfig, setWifiConfig] = useState(initialWiFiConfig);
   const [vcardConfig, setVcardConfig] = useState(initialVCardConfig);
   const [emailConfig, setEmailConfig] = useState(initialEmailConfig);
-  const [color, setColor] = useState('#000000');
-  const [iconColor, setIconColor] = useState('#000000');
-  // SVG-Quelltext oder, bei Pixelbildern, eine data-URL
-  const [logo, setLogo] = useState<string | null>(null);
-  const [bodyShape, setBodyShape] = useState<QRBodyShape>('square');
-  const [eyeFrameShape, setEyeFrameShape] = useState<QREyeShape>('square');
-  const [eyeBallShape, setEyeBallShape] = useState<QREyeShape>('square');
+  const [logo, setLogo] = useState<Logo | null>(null);
+  const [shapes, setShapes] = useState(initialShapes);
+  const [colors, setColors] = useState(initialColors);
+  const [frame, setFrame] = useState(initialFrame);
 
   const qrValue = useMemo(() => {
     switch (qrType) {
@@ -97,14 +123,8 @@ export const QRGenerator = () => {
     setTouched(false);
   };
 
-  const logoUrl = useMemo(
-    () => (logo ? logoToDataUrl(colorizeSvg(logo, iconColor)) : undefined),
-    [logo, iconColor],
-  );
-
-  const debouncedQrValue = useDebounce(qrValue, 300);
-  const debouncedColor = useDebounce(color, 300);
-  const isGenerating = debouncedQrValue !== qrValue || debouncedColor !== color;
+  // Hält die Eingabe flüssig, wenn das Zeichnen großer Codes länger dauert
+  const deferredQrValue = useDeferredValue(qrValue);
 
   return (
     <main id="main-content" className="grid lg:grid-cols-2">
@@ -144,37 +164,81 @@ export const QRGenerator = () => {
 
           <FieldSet>
             <FieldLegend>{t('style.title')}</FieldLegend>
-            <QRStyleSelector
-              bodyShape={bodyShape}
-              onBodyShapeChange={setBodyShape}
-              eyeFrameShape={eyeFrameShape}
-              onEyeFrameShapeChange={setEyeFrameShape}
-              eyeBallShape={eyeBallShape}
-              onEyeBallShapeChange={setEyeBallShape}
-            />
+            <QRStyleSelector value={shapes} onChange={setShapes} />
           </FieldSet>
 
           <FieldSet>
             <FieldLegend>{t('form.colorsLabel')}</FieldLegend>
-            <div className="flex flex-col gap-4 sm:flex-row">
-              <ColorPicker color={color} onChange={setColor} label={t('form.colorLabel')} />
-              <ColorPicker color={iconColor} onChange={setIconColor} label={t('form.iconColorLabel')} />
-            </div>
+            <FieldGroup>
+              <Field>
+                <FieldTitle>{t('form.fill.label')}</FieldTitle>
+                <div>
+                  <Segmented
+                    label={t('form.fill.label')}
+                    value={colors.fill}
+                    onChange={(fill) => setColors({ ...colors, fill })}
+                    options={(['solid', 'linear', 'radial'] as const).map((value) => ({
+                      value,
+                      label: t(`form.fill.${value}`),
+                    }))}
+                  />
+                </div>
+              </Field>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <ColorPicker
+                  color={colors.code}
+                  onChange={(code) => setColors({ ...colors, code })}
+                  label={t('form.colorLabel')}
+                />
+                {colors.fill !== 'solid' && (
+                  <ColorPicker
+                    color={colors.gradientEnd}
+                    onChange={(gradientEnd) => setColors({ ...colors, gradientEnd })}
+                    label={t('form.gradientEndLabel')}
+                  />
+                )}
+                <ColorPicker
+                  color={colors.icon}
+                  onChange={(icon) => setColors({ ...colors, icon })}
+                  label={t('form.iconColorLabel')}
+                />
+                <ColorPicker
+                  color={colors.background}
+                  onChange={(background) => setColors({ ...colors, background })}
+                  label={t('form.backgroundLabel')}
+                />
+              </div>
+              <Field orientation="horizontal">
+                <Checkbox
+                  id="transparent"
+                  checked={colors.transparent}
+                  onCheckedChange={(transparent) => setColors({ ...colors, transparent })}
+                />
+                <FieldContent>
+                  <FieldLabel htmlFor="transparent">{t('form.transparentLabel')}</FieldLabel>
+                  <FieldDescription>{t('form.transparentHint')}</FieldDescription>
+                </FieldContent>
+              </Field>
+              {isHardToScan(colors) && (
+                <Alert variant="destructive">
+                  <TriangleAlertIcon aria-hidden="true" />
+                  <AlertTitle>{t('form.contrastTitle')}</AlertTitle>
+                  <AlertDescription>{t('form.contrastHint')}</AlertDescription>
+                </Alert>
+              )}
+            </FieldGroup>
+          </FieldSet>
+
+          <FieldSet>
+            <FieldLegend>{t('frame.title')}</FieldLegend>
+            <FrameSelector value={frame} background={colors.background} onChange={setFrame} />
           </FieldSet>
           </FieldGroup>
         </form>
       </div>
 
-      <div className="flex flex-col bg-card lg:sticky lg:top-0 lg:row-span-2 lg:h-screen">
-        <QRCodePreview
-          value={debouncedQrValue}
-          color={debouncedColor}
-          logoUrl={logoUrl}
-          isGenerating={isGenerating}
-          bodyShape={bodyShape}
-          eyeFrameShape={eyeFrameShape}
-          eyeBallShape={eyeBallShape}
-        />
+      <div className="flex min-w-0 flex-col bg-card lg:sticky lg:top-0 lg:row-span-2 lg:h-screen">
+        <QRCodePreview value={deferredQrValue} colors={colors} shapes={shapes} frame={frame} logo={logo} />
       </div>
 
       <div className="px-4 py-8 sm:px-8 xl:px-12">

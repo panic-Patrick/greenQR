@@ -1,6 +1,42 @@
+import type {
+  DataModulesStyle,
+  FinderPatternInnerStyle,
+  FinderPatternOuterStyle,
+  FrameStyle,
+  GradientSettingsType,
+} from '@lglab/react-qr-code';
+
 export type QRType = 'url' | 'wifi' | 'vcard' | 'email';
-export type QRBodyShape = 'square' | 'dots' | 'rounded' | 'extra-rounded' | 'classy' | 'classy-rounded';
-export type QREyeShape = 'square' | 'dot' | 'extra-rounded' | 'classy' | 'classy-rounded';
+
+export interface QRShapes {
+  module: DataModulesStyle;
+  outer: FinderPatternOuterStyle;
+  inner: FinderPatternInnerStyle;
+}
+
+export interface QRColors {
+  fill: 'solid' | GradientSettingsType;
+  code: string;
+  /** Zweite Farbe des Verlaufs; bei `solid` ohne Wirkung. */
+  gradientEnd: string;
+  background: string;
+  /** Kein Hintergrund; gilt nur für Formate mit Transparenz (PNG, SVG). */
+  transparent: boolean;
+  icon: string;
+}
+
+export interface QRFrame {
+  style: 'none' | FrameStyle;
+  text: string;
+  color: string;
+}
+
+export interface Logo {
+  /** SVG-Quelltext oder, bei Pixelbildern, eine data-URL. */
+  source: string;
+  width: number;
+  height: number;
+}
 
 export interface WiFiConfig {
   ssid: string;

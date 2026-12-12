@@ -22,7 +22,8 @@ import {
 } from '@/components/ui/empty';
 import { Field, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { iconShape, iconToSvg } from '@/utils/logo';
+import type { Logo } from '@/types/qr';
+import { iconShape, iconToLogo, readLogo } from '@/utils/logo';
 import { validateImageFile } from '@/utils/validation';
 import { iconOptions } from './iconOptions';
 
@@ -39,8 +40,7 @@ const LibraryIcon = ({ icon }: { icon: IconDefinition }) => {
 
 interface FileUploadProps {
   hasLogo: boolean;
-  /** Erhält SVG-Quelltext oder, bei Pixelbildern, eine data-URL. */
-  onSelect: (logo: string) => void;
+  onSelect: (logo: Logo) => void;
   onRemove: () => void;
 }
 
@@ -50,17 +50,15 @@ export const FileUpload = ({ hasLogo, onSelect, onRemove }: FileUploadProps) => 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
 
-  const handleFile = (file: File) => {
+  const handleFile = async (file: File) => {
     const error = validateImageFile(file);
     setErrorKey(error);
     if (error) return;
 
-    const reader = new FileReader();
-    reader.onload = () => onSelect(reader.result as string);
-    if (file.type === 'image/svg+xml') {
-      reader.readAsText(file);
-    } else {
-      reader.readAsDataURL(file);
+    try {
+      onSelect(await readLogo(file));
+    } catch {
+      setErrorKey('validation.unreadableFile');
     }
   };
 
@@ -78,7 +76,7 @@ export const FileUpload = ({ hasLogo, onSelect, onRemove }: FileUploadProps) => 
   };
 
   const handleIconSelect = (icon: IconDefinition) => {
-    onSelect(iconToSvg(icon));
+    onSelect(iconToLogo(icon));
     setErrorKey(null);
     setDialogOpen(false);
   };

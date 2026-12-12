@@ -23,15 +23,13 @@ Ein moderner, benutzerfreundlicher QR-Code Generator mit umfangreichen Anpassung
 - **Logo-Farbanpassung**: Passen Sie die Farbe Ihres Logos individuell an
 
 ### 🔧 QR-Code Styling
-- **Body-Shapes**: 6 verschiedene Formen für QR-Code-Elemente
-  - Quadratisch
-  - Punkte
-  - Abgerundet
-  - Extra Rund
-  - Klassisch
-  - Klassisch Rund
-- **Eye Frame Shapes**: 5 verschiedene Rahmen-Formen für die Eckpunkte
-- **Eye Ball Shapes**: 5 verschiedene Innen-Formen für die Eckpunkte
+- **Module**: 11 Formen, z. B. Quadrate, Punkte, Blätter, Linien und Herzen
+- **Eckrahmen**: 14 Formen
+- **Eckpunkte**: 15 Formen
+- **Farbverläufe**: linear oder radial mit zwei Farben
+- **Rahmen**: Banner, Ticket, Sprechblase oder Linie mit eigenem Text
+- **Hintergrund**: frei wählbare Farbe oder transparent (PNG und SVG)
+- **Export**: PNG, JPG und SVG
 
 ### 🌐 Mehrsprachigkeit
 - **Deutsch** (Standard)
@@ -110,7 +108,7 @@ Klicken Sie auf "QR-Code als PNG herunterladen" um den fertigen QR-Code zu speic
 - **Framework**: Next.js 16 (App Router, statischer Export) mit React 19 und TypeScript 6
 - **UI-Komponenten**: shadcn/ui auf Basis von Base UI
 - **Styling**: Tailwind CSS 4
-- **QR-Code Generation**: qr-code-styling
+- **QR-Code Generation**: @lglab/react-qr-code
 - **Internationalisierung**: i18next, react-i18next
 - **Icons**: Lucide React (Oberfläche), Font Awesome (auswählbare Logos)
 - **Schriften**: Archivo und Handjet über `next/font`, beim Build geladen und selbst ausgeliefert
@@ -125,7 +123,6 @@ src/
 │   ├── QRGenerator.tsx # Hauptkomponente
 │   ├── QRCodePreview.tsx # QR-Code Vorschau
 │   └── ...
-├── hooks/              # Custom React Hooks
 ├── i18n/               # Internationalisierung
 ├── lib/                # shadcn-Hilfsfunktionen
 ├── types/              # TypeScript Typdefinitionen
@@ -136,6 +133,7 @@ src/
 - `QRGenerator`: Hauptkomponente mit allen Funktionen
 - `QRTypeSelector`: Auswahl des QR-Code Typs
 - `QRStyleSelector`: Anpassung der QR-Code Formen
+- `FrameSelector`: Rahmen mit Text
 - `ColorPicker`: Farbauswahl
 - `FileUpload`: Logo-Upload
 - `QRCodePreview`: Live-Vorschau
@@ -178,9 +176,8 @@ src/
 - **Farbanpassung**: Individuelle Logo-Farben
 
 ### QR-Code Styling
-- **6 Body-Shapes**: Verschiedene Formen für QR-Code-Elemente
-- **5 Eye Frame Shapes**: Rahmen-Formen für Eckpunkte
-- **5 Eye Ball Shapes**: Innen-Formen für Eckpunkte
+- **Formen**: 11 für Module, 14 für Eckrahmen, 15 für Eckpunkte
+- **Verläufe und Rahmen**: zwei Farben, fünf Rahmenarten mit eigenem Text
 - **Kombinierbar**: Alle Stile können beliebig kombiniert werden
 
 ## 🌍 Internationalisierung
@@ -261,7 +258,7 @@ Wenn Sie GreenQR in einem eigenen Projekt verwenden, freuen wir uns über einen 
 
 ## 🙏 Danksagungen
 
-- [qr-code-styling](https://github.com/kozakdenys/qr-code-styling) für die QR-Code-Generierung
+- [@lglab/react-qr-code](https://github.com/LGLabGreg/react-qr-code) für die QR-Code-Generierung
 - [shadcn/ui](https://ui.shadcn.com/) für die UI-Komponenten
 - [Lucide React](https://lucide.dev/) für die Icons
 - [Font Awesome Free](https://fontawesome.com/) für die auswählbaren Logos (Icons: CC BY 4.0)

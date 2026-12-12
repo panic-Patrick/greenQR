@@ -12,6 +12,13 @@ export const isValidEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@
 
 export const isValidHexColor = (hex: string): boolean => /^#[0-9a-fA-F]{6}$/.test(hex);
 
+/** Prüft, ob der Text in den größten QR-Code (Version 40) mit Fehlerkorrektur H passt. */
+export const fitsInQrCode = (text: string): boolean => {
+  if (/^\d*$/.test(text)) return text.length <= 3057;
+  if (/^[0-9A-Z $%*+./:-]*$/.test(text)) return text.length <= 1852;
+  return new TextEncoder().encode(text).length <= 1273;
+};
+
 /** Liefert den Übersetzungsschlüssel des Fehlers oder `null`, wenn die Datei in Ordnung ist. */
 export const validateImageFile = (file: File): string | null => {
   if (!IMAGE_TYPES.includes(file.type)) return 'validation.invalidFileType';

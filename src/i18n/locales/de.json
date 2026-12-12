@@ -76,16 +76,24 @@
       "bodyPlaceholder": "E-Mail-Nachricht eingeben"
     },
     "colorsLabel": "Farben",
-    "iconColorLabel": "Icon"
+    "iconColorLabel": "Icon",
+    "fill": {
+      "label": "Füllung oder Verlauf",
+      "solid": "Einfarbig",
+      "linear": "Linear",
+      "radial": "Radial"
+    },
+    "gradientEndLabel": "Zweite Farbe",
+    "backgroundLabel": "Hintergrund",
+    "transparentLabel": "Ohne Hintergrund",
+    "transparentHint": "Gilt für PNG und SVG, JPG nutzt immer die Hintergrundfarbe. Bei Banner und Ticket bleibt die Fläche direkt hinter dem Code farbig.",
+    "contrastTitle": "Schlecht lesbar",
+    "contrastHint": "Code und Hintergrund sind sich zu ähnlich. Wählen Sie Farben mit mehr Kontrast."
   },
   "preview": {
-    "generating": "QR-Code wird generiert...",
     "download": "{{format}} herunterladen",
-    "downloadSuccess": "Heruntergeladen",
-    "downloadError": "Herunterladen fehlgeschlagen",
     "error": "Der Inhalt ist zu lang für einen QR-Code. Bitte kürzen.",
     "emptyPlaceholder": "Inhalt eingeben, dann erscheint hier Ihr QR-Code.",
-    "downloading": "Wird heruntergeladen …",
     "format": "Dateiformat",
     "code": "QR-Code für {{value}}",
     "emptyTitle": "Noch kein Inhalt",
@@ -107,7 +115,8 @@
     "vcard": {
       "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
       "invalidWebsite": "Bitte geben Sie eine gültige Website-URL ein"
-    }
+    },
+    "unreadableFile": "Die Datei konnte nicht als Bild gelesen werden"
   },
   "upload": {
     "title": "Logo hierher ziehen oder hochladen",
@@ -162,17 +171,32 @@
   },
   "style": {
     "title": "Formen",
-    "body": "Module",
-    "eyeFrame": "Eckrahmen",
-    "eyeBall": "Eckpunkte",
+    "module": "Module",
+    "outer": "Eckrahmen",
+    "inner": "Eckpunkte",
     "shapes": {
       "square": "Quadratisch",
-      "dots": "Punkte",
+      "square-sm": "Kleine Quadrate",
+      "pinched-square": "Eingezogen",
+      "rounded-sm": "Leicht abgerundet",
       "rounded": "Abgerundet",
-      "extra-rounded": "Extra rund",
-      "classy": "Klassisch",
-      "classy-rounded": "Klassisch rund",
-      "dot": "Rund"
+      "rounded-lg": "Stark abgerundet",
+      "circle": "Rund",
+      "leaf-sm": "Blatt, klein",
+      "leaf": "Blatt",
+      "leaf-lg": "Blatt, groß",
+      "inpoint-sm": "Spitze innen, klein",
+      "inpoint": "Spitze innen",
+      "inpoint-lg": "Spitze innen, groß",
+      "outpoint-sm": "Spitze außen, klein",
+      "outpoint": "Spitze außen",
+      "outpoint-lg": "Spitze außen, groß",
+      "vertical-line": "Senkrechte Linien",
+      "horizontal-line": "Waagerechte Linien",
+      "circuit-board": "Leiterbahnen",
+      "heart": "Herz",
+      "hashtag": "Hashtag",
+      "microchip": "Mikrochip"
     }
   },
   "a11y": {
@@ -182,5 +206,19 @@
     "hidePassword": "Passwort verbergen",
     "removeEntry": "{{label}} entfernen",
     "close": "Schließen"
+  },
+  "frame": {
+    "title": "Rahmen",
+    "text": "Text",
+    "textPlaceholder": "z. B. Jetzt scannen",
+    "color": "Rahmenfarbe",
+    "styles": {
+      "none": "Kein Rahmen",
+      "banner-bottom": "Banner unten",
+      "banner-top": "Banner oben",
+      "ticket": "Ticket",
+      "bubble": "Sprechblase",
+      "border": "Linie"
+    }
   }
 }

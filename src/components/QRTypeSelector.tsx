@@ -18,7 +18,7 @@ export const QRTypeSelector = () => {
     <TabsList className="w-full" aria-label={t('form.typeLabel')}>
       {types.map(({ id, icon: Icon }) => (
         <TabsTrigger key={id} value={id}>
-          <Icon data-icon="inline-start" aria-hidden="true" />
+          <Icon data-icon="inline-start" aria-hidden="true" className="hidden min-[24rem]:block" />
           {t(`types.${id}`)}
         </TabsTrigger>
       ))}

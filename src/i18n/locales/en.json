@@ -76,16 +76,24 @@
       "bodyPlaceholder": "Enter email message"
     },
     "colorsLabel": "Colors",
-    "iconColorLabel": "Icon"
+    "iconColorLabel": "Icon",
+    "fill": {
+      "label": "Fill or gradient",
+      "solid": "Solid",
+      "linear": "Linear",
+      "radial": "Radial"
+    },
+    "gradientEndLabel": "Second color",
+    "backgroundLabel": "Background",
+    "transparentLabel": "No background",
+    "transparentHint": "Applies to PNG and SVG; JPG always uses the background color. With banners and tickets, the area directly behind the code stays filled.",
+    "contrastTitle": "Hard to scan",
+    "contrastHint": "The code and background are too similar. Choose colors with more contrast."
   },
   "preview": {
-    "generating": "Generating QR code...",
     "download": "Download {{format}}",
-    "downloadSuccess": "Downloaded",
-    "downloadError": "Download failed",
     "error": "This content is too long for a QR code. Please shorten it.",
     "emptyPlaceholder": "Enter your content and your QR code appears here.",
-    "downloading": "Downloading …",
     "format": "File format",
     "code": "QR code for {{value}}",
     "emptyTitle": "No content yet",
@@ -107,7 +115,8 @@
     "vcard": {
       "invalidEmail": "Please enter a valid email address",
       "invalidWebsite": "Please enter a valid website URL"
-    }
+    },
+    "unreadableFile": "This file could not be read as an image"
   },
   "upload": {
     "title": "Drag a logo here or upload one",
@@ -162,17 +171,32 @@
   },
   "style": {
     "title": "Shapes",
-    "body": "Modules",
-    "eyeFrame": "Corner frames",
-    "eyeBall": "Corner dots",
+    "module": "Modules",
+    "outer": "Corner frames",
+    "inner": "Corner dots",
     "shapes": {
       "square": "Square",
-      "dots": "Dots",
+      "square-sm": "Small squares",
+      "pinched-square": "Pinched",
+      "rounded-sm": "Slightly rounded",
       "rounded": "Rounded",
-      "extra-rounded": "Extra rounded",
-      "classy": "Classy",
-      "classy-rounded": "Classy rounded",
-      "dot": "Round"
+      "rounded-lg": "Strongly rounded",
+      "circle": "Round",
+      "leaf-sm": "Leaf, small",
+      "leaf": "Leaf",
+      "leaf-lg": "Leaf, large",
+      "inpoint-sm": "Point inward, small",
+      "inpoint": "Point inward",
+      "inpoint-lg": "Point inward, large",
+      "outpoint-sm": "Point outward, small",
+      "outpoint": "Point outward",
+      "outpoint-lg": "Point outward, large",
+      "vertical-line": "Vertical lines",
+      "horizontal-line": "Horizontal lines",
+      "circuit-board": "Circuit board",
+      "heart": "Heart",
+      "hashtag": "Hashtag",
+      "microchip": "Microchip"
     }
   },
   "a11y": {
@@ -182,5 +206,19 @@
     "hidePassword": "Hide password",
     "removeEntry": "Remove {{label}}",
     "close": "Close"
+  },
+  "frame": {
+    "title": "Frame",
+    "text": "Text",
+    "textPlaceholder": "e.g. Scan now",
+    "color": "Frame color",
+    "styles": {
+      "none": "No frame",
+      "banner-bottom": "Banner below",
+      "banner-top": "Banner above",
+      "ticket": "Ticket",
+      "bubble": "Speech bubble",
+      "border": "Outline"
+    }
   }
 }

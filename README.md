@@ -72,7 +72,7 @@ src/
 ├── app/            # Layout, page and theme (globals.css)
 ├── components/     # Interface, entry point is QRGenerator.tsx
 │   ├── forms/      # One form per content type
-│   └── ui/         # Unmodified shadcn/ui components
+│   └── ui/         # shadcn/ui components
 ├── i18n/           # Translations and meta texts
 ├── types/          # Shared types
 └── utils/          # QR contents, logos, colors, validation

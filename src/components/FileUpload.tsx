@@ -106,6 +106,7 @@ export const FileUpload = ({ hasLogo, onSelect, onRemove }: FileUploadProps) => 
             className="hidden"
           />
           <Button
+            variant="outline"
             aria-describedby={errorKey ? 'file-error' : undefined}
             onClick={() => inputRef.current?.click()}
           >

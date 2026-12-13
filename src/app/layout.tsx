@@ -11,7 +11,7 @@ const handjet = Handjet({ subsets: ['latin'], variable: '--font-handjet' });
 export const metadata: Metadata = siteMeta.de;
 
 export const viewport: Viewport = {
-  themeColor: '#022c22',
+  themeColor: '#01140f',
   colorScheme: 'dark',
 };
 

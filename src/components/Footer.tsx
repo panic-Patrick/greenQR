@@ -15,7 +15,7 @@ export const Footer = () => {
   const year = useSyncExternalStore(subscribe, getYear, getBuildYear);
 
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t px-4 py-3 text-xs text-muted-foreground sm:px-8 xl:px-12">
+    <footer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t px-4 py-1 text-xs text-muted-foreground sm:px-6">
       <p>
         {t('footer.createdBy')}{' '}
         <a

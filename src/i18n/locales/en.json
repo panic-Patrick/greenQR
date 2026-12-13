@@ -7,6 +7,11 @@
     "vcard": "Contact",
     "email": "Email"
   },
+  "sections": {
+    "label": "Sections",
+    "content": "Content",
+    "logo": "Logo"
+  },
   "form": {
     "typeLabel": "QR Code Type",
     "urlLabel": "URL or Text",
@@ -79,7 +84,7 @@
       "bodyPlaceholder": "Enter email message"
     },
     "colorsLabel": "Colors",
-    "iconColorLabel": "Icon",
+    "iconColorLabel": "Icon color",
     "fill": {
       "label": "Fill or gradient",
       "solid": "Solid",

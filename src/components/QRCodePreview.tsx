@@ -70,6 +70,8 @@ export const QRCodePreview = memo(({ value, colors, shapes, frame, logo }: QRCod
   const isTransparent = colors.transparent && exportFormat !== 'jpeg';
   const isTooLong = !fitsInQrCode(value);
 
+  const isReady = !isEmpty && !isTooLong;
+
   const handleDownload = () => {
     const date = new Date().toISOString().slice(0, 10);
     qrCodeRef.current?.download({ name: `qrcode-${date}`, format: exportFormat, size: SIZE });
@@ -78,7 +80,7 @@ export const QRCodePreview = memo(({ value, colors, shapes, frame, logo }: QRCod
   const renderContent = () => {
     if (isEmpty) {
       return (
-        <Empty className="size-full border">
+        <Empty className="size-full gap-2 border p-4">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <QrCodeIcon aria-hidden="true" />
@@ -124,20 +126,26 @@ export const QRCodePreview = memo(({ value, colors, shapes, frame, logo }: QRCod
 
   return (
     <>
-      <div className="flex flex-1 items-center justify-center p-6 sm:p-12">
-        <div className="flex aspect-square w-full min-w-0 max-w-[min(34rem,calc(100vh-11rem))] items-center">
+      {/* Auf schmalen Bildschirmen bleibt die Vorschau oben und der Download unten stehen */}
+      <div className="order-first flex min-h-0 items-center justify-center p-3 max-lg:sticky max-lg:top-0 max-lg:h-42 max-lg:z-20 max-lg:border-b max-lg:bg-card max-lg:[@media(max-height:30rem)]:static lg:flex-1 lg:p-8">
+        <div
+          className={cn(
+            'flex min-w-0 items-center max-lg:h-36 lg:aspect-square lg:w-full lg:max-w-[min(30rem,calc(100dvh-16rem))]',
+            isReady ? 'glow aspect-square' : 'w-full',
+          )}
+        >
           {renderContent()}
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 p-4 sm:px-8">
+      <div className="order-last flex gap-2 p-3 max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:bg-card lg:mx-auto lg:w-full lg:max-w-[30rem] lg:px-0 lg:pb-8">
         <Segmented
           label={t('preview.format')}
           value={exportFormat}
           onChange={setExportFormat}
           options={exportFormats}
         />
-        <Button size="lg" onClick={handleDownload} disabled={isEmpty || isTooLong} className="flex-1">
+        <Button size="lg" onClick={handleDownload} disabled={!isReady} className="glow-sm flex-1">
           <DownloadIcon data-icon="inline-start" aria-hidden="true" />
           {t('preview.download', { format: exportFormats.find(({ value }) => value === exportFormat)?.label })}
         </Button>

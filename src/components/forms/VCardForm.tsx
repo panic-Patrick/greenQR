@@ -94,32 +94,36 @@ export const VCardForm = ({ config, onChange, errors }: VCardFormProps) => {
 
   return (
     <FieldGroup>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <TextField {...fieldProps('firstName')} error={errors.firstName} />
         <TextField {...fieldProps('lastName')} />
       </div>
 
-      <SelectField
-        id="vcard-titleType"
-        label={t('form.vcard.titleType')}
-        value={config.titleType}
-        onValueChange={(titleType) => onChange({ ...config, titleType })}
-        items={[
-          { value: 'none', label: t('form.vcard.titleTypeNone') },
-          { value: 'dr', label: t('form.vcard.titleTypeDr') },
-          { value: 'prof', label: t('form.vcard.titleTypeProf') },
-          { value: 'profdr', label: t('form.vcard.titleTypeProfDr') },
-        ]}
-      />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <SelectField
+          id="vcard-titleType"
+          label={t('form.vcard.titleType')}
+          value={config.titleType}
+          onValueChange={(titleType) => onChange({ ...config, titleType })}
+          items={[
+            { value: 'none', label: t('form.vcard.titleTypeNone') },
+            { value: 'dr', label: t('form.vcard.titleTypeDr') },
+            { value: 'prof', label: t('form.vcard.titleTypeProf') },
+            { value: 'profdr', label: t('form.vcard.titleTypeProfDr') },
+          ]}
+        />
+        <TextField {...fieldProps('alternativeName')} />
+      </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <TextField {...fieldProps('organization')} />
         <TextField {...fieldProps('department')} />
       </div>
 
-      <TextField {...fieldProps('title')} />
-      <TextField {...fieldProps('alternativeName')} />
-      <TextareaField {...fieldProps('notes')} rows={3} />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <TextField {...fieldProps('title')} />
+        <TextField {...fieldProps('website')} type="url" error={errors.website} />
+      </div>
 
       <ListField
         type="tel"
@@ -151,25 +155,28 @@ export const VCardForm = ({ config, onChange, errors }: VCardFormProps) => {
         getError={(index) => errors[`emails.${index}`]}
       />
 
-      <TextField {...fieldProps('website')} type="url" error={errors.website} />
-      <SelectField
-        id="vcard-addressType"
-        label={t('form.vcard.addressType')}
-        value={config.addressType}
-        onValueChange={(addressType) => onChange({ ...config, addressType })}
-        items={[
-          { value: 'home', label: t('form.vcard.typeHome') },
-          { value: 'work', label: t('form.vcard.typeWork') },
-        ]}
-      />
-      <TextField {...fieldProps('address')} />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <SelectField
+          id="vcard-addressType"
+          label={t('form.vcard.addressType')}
+          value={config.addressType}
+          onValueChange={(addressType) => onChange({ ...config, addressType })}
+          items={[
+            { value: 'home', label: t('form.vcard.typeHome') },
+            { value: 'work', label: t('form.vcard.typeWork') },
+          ]}
+        />
+        <TextField {...fieldProps('address')} />
+      </div>
 
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
         <TextField {...fieldProps('city')} />
         <TextField {...fieldProps('state')} />
         <TextField {...fieldProps('zip')} />
         <TextField {...fieldProps('country')} />
       </div>
+
+      <TextareaField {...fieldProps('notes')} rows={3} />
     </FieldGroup>
   );
 };

@@ -1,35 +1,55 @@
 name: Release
 
-# Startet, sobald ein Versions-Tag wie v1.2.3 gepusht wird
+# Veröffentlicht ein Release, sobald auf main eine neue Version in package.json steht
 on:
   push:
-    tags: ['v*.*.*']
+    branches: [main]
 
 permissions:
   contents: read
 
+# Zwei schnell aufeinanderfolgende Merges laufen nacheinander
+concurrency:
+  group: release
+
 jobs:
+  version:
+    name: Version prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      is-new: ${{ steps.check.outputs.is-new }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        name: Nach einem Tag für die Version suchen
+        run: |
+          tag="v$(jq -er .version package.json)"
+          existing="$(git ls-remote --tags origin "refs/tags/$tag")"
+          if [ -z "$existing" ]; then is_new=true; else is_new=false; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "is-new=$is_new" >> "$GITHUB_OUTPUT"
+          echo "$tag, neu: $is_new" >> "$GITHUB_STEP_SUMMARY"
+
   build:
+    needs: version
+    if: needs.version.outputs.is-new == 'true'
     uses: ./.github/workflows/ci.yml
 
   release:
-    needs: build
+    name: Release veröffentlichen
+    needs: [version, build]
+    # Ausdrücklich, weil die CI hier einzelne Prüfungen überspringt
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     env:
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
-
-      - name: Tag mit der Version in package.json vergleichen
-        run: |
-          version="v$(jq -r .version package.json)"
-          if [ "$TAG" != "$version" ]; then
-            echo "::error::Tag $TAG passt nicht zur Version $version in package.json"
-            exit 1
-          fi
 
       - uses: actions/download-artifact@v8
         with:
@@ -42,6 +62,7 @@ jobs:
           cd website
           zip -qr "../greenqr-$TAG.zip" .
 
+      # Legt den Tag auf genau dem geprüften Commit an
       - name: GitHub-Release erstellen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,7 +70,7 @@ jobs:
           prerelease=()
           if [[ "$TAG" == *-* ]]; then prerelease=(--prerelease); fi
           gh release create "$TAG" "greenqr-$TAG.zip" \
+            --target "$GITHUB_SHA" \
             --title "GreenQR $TAG" \
             --generate-notes \
-            --verify-tag \
             "${prerelease[@]}"

@@ -82,14 +82,13 @@ Verwendet werden Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui und
 
 ### Release veröffentlichen
 
-Auf dem aktuellen Stand von `main`:
+Im eigenen Branch die Version erhöhen und mit den übrigen Änderungen committen:
 
 ```bash
-npm version minor        # oder patch bzw. major; erzeugt Commit und Tag
-git push --follow-tags
+npm version minor --no-git-tag-version   # oder patch bzw. major
 ```
 
-Der Tag startet den [Release-Workflow](.github/workflows/release.yml). Er prüft und baut die Seite und legt ein GitHub-Release mit ZIP-Datei und Änderungsliste an. Tags wie `v1.2.0-beta.1` werden als Vorabversion markiert.
+Nach dem Merge in `main` prüft der [Release-Workflow](.github/workflows/release.yml), ob es für diese Version schon einen Tag gibt. Falls nicht, prüft und baut er die Seite und legt den Tag und ein GitHub-Release mit ZIP-Datei und Änderungsliste an. Merges ohne neue Version erzeugen kein Release. Versionen wie `1.2.0-beta.1` werden als Vorabversion markiert.
 
 ## Mitmachen
 

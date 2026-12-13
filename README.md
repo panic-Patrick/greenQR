@@ -82,14 +82,13 @@ Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui and [@lgl
 
 ### Publish a release
 
-On an up-to-date `main`:
+Raise the version in your branch and commit the change together with your work:
 
 ```bash
-npm version minor        # or patch or major; creates a commit and a tag
-git push --follow-tags
+npm version minor --no-git-tag-version   # or patch or major
 ```
 
-The tag starts the [release workflow](.github/workflows/release.yml). It checks and builds the site, then creates a GitHub release with a ZIP file and a list of changes. Tags such as `v1.2.0-beta.1` are marked as pre-releases.
+When the pull request is merged into `main`, the [release workflow](.github/workflows/release.yml) checks whether this version already has a tag. If not, it checks and builds the site, then creates the tag and a GitHub release with a ZIP file and a list of changes. Merges without a new version don't create a release. Versions such as `1.2.0-beta.1` are marked as pre-releases.
 
 ## Contributing
 

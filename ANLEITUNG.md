@@ -1,5 +1,7 @@
 # Anleitung: GreenQR für eine eigene Seite anpassen
 
+[English](GUIDE.md) | **Deutsch**
+
 ## 1. Impressum und Datenschutz
 
 Beide Texte stehen fest im Code und müssen zu euch als Betreiber passen.

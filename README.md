@@ -41,7 +41,7 @@ The interface is available in German and English.
 These are static files, so you don't need a Node.js server.
 
 > [!IMPORTANT]
-> The legal notice and privacy policy in the release apply to the original site. To run your own site, you need to change both and build it yourself. The [guide](ANLEITUNG.md) (in German) explains how.
+> The legal notice and privacy policy in the release apply to the original site. To run your own site, you need to change both and build it yourself. The [guide](GUIDE.md) explains how.
 
 ## Development
 

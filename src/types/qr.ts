@@ -45,18 +45,26 @@ export interface WiFiConfig {
   hidden: boolean;
 }
 
+export type PhoneType = 'cell' | 'work' | 'home';
+
+export interface VCardPhone {
+  type: PhoneType;
+  number: string;
+}
+
 export interface VCardConfig {
   firstName: string;
   lastName: string;
   organization: string;
   title: string;
-  titleType: 'mr' | 'mrs' | 'ms' | 'dr' | 'prof' | 'none';
+  titleType: 'none' | 'dr' | 'prof' | 'profdr';
   department: string;
   alternativeName: string;
   notes: string;
-  phones: string[];
+  phones: VCardPhone[];
   emails: string[];
   website: string;
+  addressType: 'work' | 'home';
   address: string;
   city: string;
   state: string;

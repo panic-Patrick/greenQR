@@ -19,7 +19,7 @@ export const Footer = () => {
       <p>
         {t('footer.createdBy')}{' '}
         <a
-          href="https://me.kaempf.tech"
+          href="https://me.kaempf.dev"
           target="_blank"
           rel="noopener noreferrer"
           className={buttonVariants({ variant: 'link', className: 'px-0' })}

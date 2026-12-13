@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import { PlusIcon, XIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import type { FieldErrors, VCardConfig } from '@/types/qr';
-import { SelectField, TextareaField, TextField } from './FormField';
+import type { FieldErrors, PhoneType, VCardConfig } from '@/types/qr';
+import { SelectControl, SelectField, TextareaField, TextField } from './FormField';
 
 interface ListFieldProps {
   type: 'tel' | 'email';
@@ -12,12 +13,16 @@ interface ListFieldProps {
   addLabel: string;
   placeholder: string;
   values: string[];
-  onChange: (values: string[]) => void;
+  onChange: (index: number, value: string) => void;
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+  /** Zusätzliche Auswahl vor der Eingabe, z. B. Mobil oder Arbeit. */
+  renderType?: (index: number) => ReactNode;
   getError?: (index: number) => string | undefined;
 }
 
 /** Liste gleichartiger Eingaben, z. B. mehrere Telefonnummern. */
-const ListField = ({ type, label, addLabel, placeholder, values, onChange, getError }: ListFieldProps) => {
+const ListField = ({ type, label, addLabel, placeholder, values, onChange, onAdd, onRemove, renderType, getError }: ListFieldProps) => {
   const { t } = useTranslation();
 
   return (
@@ -28,10 +33,11 @@ const ListField = ({ type, label, addLabel, placeholder, values, onChange, getEr
         return (
           <Field key={index} data-invalid={!!error}>
             <div className="flex gap-2">
+              {renderType?.(index)}
               <Input
                 type={type}
                 value={value}
-                onChange={(e) => onChange(values.map((v, i) => (i === index ? e.target.value : v)))}
+                onChange={(e) => onChange(index, e.target.value)}
                 placeholder={placeholder}
                 aria-label={`${label} ${index + 1}`}
                 aria-invalid={!!error}
@@ -39,7 +45,7 @@ const ListField = ({ type, label, addLabel, placeholder, values, onChange, getEr
               <Button
                 variant="outline"
                 size="icon"
-                onClick={() => onChange(values.filter((_, i) => i !== index))}
+                onClick={() => onRemove(index)}
                 aria-label={t('a11y.removeEntry', { label: `${label} ${index + 1}` })}
               >
                 <XIcon aria-hidden="true" />
@@ -49,7 +55,7 @@ const ListField = ({ type, label, addLabel, placeholder, values, onChange, getEr
           </Field>
         );
       })}
-      <Button variant="outline" className="self-start" onClick={() => onChange([...values, ''])}>
+      <Button variant="outline" className="self-start" onClick={onAdd}>
         <PlusIcon data-icon="inline-start" aria-hidden="true" />
         {addLabel}
       </Button>
@@ -57,7 +63,7 @@ const ListField = ({ type, label, addLabel, placeholder, values, onChange, getEr
   );
 };
 
-type TextKey = Exclude<keyof VCardConfig, 'phones' | 'emails' | 'titleType'>;
+type TextKey = Exclude<keyof VCardConfig, 'phones' | 'emails' | 'titleType' | 'addressType'>;
 
 interface VCardFormProps {
   config: VCardConfig;
@@ -76,10 +82,20 @@ export const VCardForm = ({ config, onChange, errors }: VCardFormProps) => {
     onValueChange: (value: string) => onChange({ ...config, [field]: value }),
   });
 
+  const { phones, emails } = config;
+  const setPhones = (next: VCardConfig['phones']) => onChange({ ...config, phones: next });
+  const setEmails = (next: string[]) => onChange({ ...config, emails: next });
+
+  const phoneTypes: { value: PhoneType; label: string }[] = [
+    { value: 'cell', label: t('form.vcard.typeCell') },
+    { value: 'work', label: t('form.vcard.typeWork') },
+    { value: 'home', label: t('form.vcard.typeHome') },
+  ];
+
   return (
     <FieldGroup>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <TextField {...fieldProps('firstName')} />
+        <TextField {...fieldProps('firstName')} error={errors.firstName} />
         <TextField {...fieldProps('lastName')} />
       </div>
 
@@ -90,11 +106,9 @@ export const VCardForm = ({ config, onChange, errors }: VCardFormProps) => {
         onValueChange={(titleType) => onChange({ ...config, titleType })}
         items={[
           { value: 'none', label: t('form.vcard.titleTypeNone') },
-          { value: 'mr', label: t('form.vcard.titleTypeMr') },
-          { value: 'mrs', label: t('form.vcard.titleTypeMrs') },
-          { value: 'ms', label: t('form.vcard.titleTypeMs') },
           { value: 'dr', label: t('form.vcard.titleTypeDr') },
           { value: 'prof', label: t('form.vcard.titleTypeProf') },
+          { value: 'profdr', label: t('form.vcard.titleTypeProfDr') },
         ]}
       />
 
@@ -112,20 +126,42 @@ export const VCardForm = ({ config, onChange, errors }: VCardFormProps) => {
         label={t('form.vcard.phone')}
         addLabel={t('form.vcard.addPhone')}
         placeholder={t('form.vcard.phonePlaceholder')}
-        values={config.phones}
-        onChange={(phones) => onChange({ ...config, phones })}
+        values={phones.map(({ number }) => number)}
+        onChange={(index, number) => setPhones(phones.map((phone, i) => (i === index ? { ...phone, number } : phone)))}
+        onAdd={() => setPhones([...phones, { type: 'cell', number: '' }])}
+        onRemove={(index) => setPhones(phones.filter((_, i) => i !== index))}
+        renderType={(index) => (
+          <SelectControl
+            aria-label={t('form.vcard.phoneType', { number: index + 1 })}
+            value={phones[index].type}
+            onValueChange={(type) => setPhones(phones.map((phone, i) => (i === index ? { ...phone, type } : phone)))}
+            items={phoneTypes}
+          />
+        )}
       />
       <ListField
         type="email"
         label={t('form.vcard.email')}
         addLabel={t('form.vcard.addEmail')}
         placeholder={t('form.vcard.emailPlaceholder')}
-        values={config.emails}
-        onChange={(emails) => onChange({ ...config, emails })}
+        values={emails}
+        onChange={(index, email) => setEmails(emails.map((value, i) => (i === index ? email : value)))}
+        onAdd={() => setEmails([...emails, ''])}
+        onRemove={(index) => setEmails(emails.filter((_, i) => i !== index))}
         getError={(index) => errors[`emails.${index}`]}
       />
 
       <TextField {...fieldProps('website')} type="url" error={errors.website} />
+      <SelectField
+        id="vcard-addressType"
+        label={t('form.vcard.addressType')}
+        value={config.addressType}
+        onValueChange={(addressType) => onChange({ ...config, addressType })}
+        items={[
+          { value: 'home', label: t('form.vcard.typeHome') },
+          { value: 'work', label: t('form.vcard.typeWork') },
+        ]}
+      />
       <TextField {...fieldProps('address')} />
 
       <div className="grid grid-cols-2 gap-5 md:grid-cols-4">

@@ -19,7 +19,7 @@
       "ssid": "Network Name (SSID)",
       "ssidPlaceholder": "Enter WiFi network name",
       "security": "Security Type",
-      "wpa": "WPA/WPA2",
+      "wpa": "WPA/WPA2/WPA3",
       "wep": "WEP",
       "nopass": "No Password",
       "password": "Password",
@@ -37,11 +37,9 @@
       "titlePlaceholder": "Enter job title",
       "titleType": "Title",
       "titleTypeNone": "None",
-      "titleTypeMr": "Mr.",
-      "titleTypeMrs": "Mrs.",
-      "titleTypeMs": "Ms.",
       "titleTypeDr": "Dr.",
       "titleTypeProf": "Prof.",
+      "titleTypeProfDr": "Prof. Dr.",
       "department": "Department",
       "departmentPlaceholder": "Enter department",
       "alternativeName": "Alternative Name",
@@ -51,11 +49,16 @@
       "phone": "Phone",
       "phonePlaceholder": "Enter phone number",
       "addPhone": "Add phone number",
+      "phoneType": "Type of phone number {{number}}",
+      "typeCell": "Mobile",
+      "typeWork": "Work",
+      "typeHome": "Home",
       "email": "Email",
       "emailPlaceholder": "Enter email address",
       "addEmail": "Add email address",
       "website": "Website",
       "websitePlaceholder": "Enter website URL",
+      "addressType": "Address type",
       "address": "Street Address",
       "addressPlaceholder": "Enter street address",
       "city": "City",
@@ -106,13 +109,15 @@
     "invalidFileType": "Only PNG, JPG, JPEG, and SVG files are allowed",
     "wifi": {
       "ssidRequired": "SSID is required",
-      "passwordRequired": "Password is required for secured networks"
+      "passwordRequired": "Password is required for secured networks",
+      "passwordLength": "WPA passwords have 8 to 63 characters without accents or umlauts"
     },
     "email": {
       "recipientRequired": "Recipient email is required",
       "invalidRecipient": "Please enter a valid email address"
     },
     "vcard": {
+      "nameRequired": "Please enter a first name, last name or organization",
       "invalidEmail": "Please enter a valid email address",
       "invalidWebsite": "Please enter a valid website URL"
     },

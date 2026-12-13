@@ -46,28 +46,34 @@ export const TextareaField = ({ id, label, onValueChange, ...props }: ControlPro
   </Field>
 );
 
-interface SelectFieldProps<T extends string> extends BaseProps {
+interface SelectControlProps<T extends string> extends Omit<ComponentProps<typeof SelectTrigger>, 'value' | 'children'> {
   value: T;
   onValueChange: (value: T) => void;
   items: { value: T; label: string }[];
 }
 
-export const SelectField = <T extends string>({ id, label, value, onValueChange, items }: SelectFieldProps<T>) => (
+export const SelectControl = <T extends string>({ value, onValueChange, items, ...props }: SelectControlProps<T>) => (
+  <Select items={items} value={value} onValueChange={(next) => next && onValueChange(next)}>
+    <SelectTrigger {...props}>
+      <SelectValue />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectGroup>
+        {items.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectGroup>
+    </SelectContent>
+  </Select>
+);
+
+type SelectFieldProps<T extends string> = BaseProps & Pick<SelectControlProps<T>, 'value' | 'onValueChange' | 'items'>;
+
+export const SelectField = <T extends string>({ id, label, ...props }: SelectFieldProps<T>) => (
   <Field>
     <FieldLabel htmlFor={id}>{label}</FieldLabel>
-    <Select items={items} value={value} onValueChange={(next) => next && onValueChange(next)}>
-      <SelectTrigger id={id}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-      </SelectContent>
-    </Select>
+    <SelectControl id={id} {...props} />
   </Field>
 );

@@ -13,7 +13,7 @@ export const URLForm = ({ value, onChange, error }: URLFormProps) => {
   return (
     <TextField
       id="url"
-      type="url"
+      autoCapitalize="none"
       label={t('form.urlLabel')}
       value={value}
       onValueChange={onChange}

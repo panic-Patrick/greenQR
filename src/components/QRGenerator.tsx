@@ -26,7 +26,12 @@ import type {
   WiFiConfig,
 } from '@/types/qr';
 import { isHardToScan } from '@/utils/color';
-import { generateEmailString, generateVCardString, generateWiFiString } from '@/utils/qrGenerators';
+import {
+  generateEmailString,
+  generateUrlString,
+  generateVCardString,
+  generateWiFiString,
+} from '@/utils/qrGenerators';
 import { validateEmailConfig, validateUrl, validateVCardConfig, validateWiFiConfig } from '@/utils/validation';
 import { ColorPicker } from './ColorPicker';
 import { FileUpload } from './FileUpload';
@@ -57,9 +62,10 @@ const initialVCardConfig: VCardConfig = {
   department: '',
   alternativeName: '',
   notes: '',
-  phones: [''],
+  phones: [{ type: 'cell', number: '' }],
   emails: [''],
   website: '',
+  addressType: 'home',
   address: '',
   city: '',
   state: '',
@@ -97,7 +103,7 @@ export const QRGenerator = () => {
   const qrValue = useMemo(() => {
     switch (qrType) {
       case 'url':
-        return url && !/^https?:\/\//i.test(url) ? `https://${url}` : url;
+        return generateUrlString(url);
       case 'wifi':
         return generateWiFiString(wifiConfig);
       case 'vcard':

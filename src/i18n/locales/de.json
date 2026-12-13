@@ -19,7 +19,7 @@
       "ssid": "Netzwerkname (SSID)",
       "ssidPlaceholder": "WLAN-Netzwerkname eingeben",
       "security": "Sicherheitstyp",
-      "wpa": "WPA/WPA2",
+      "wpa": "WPA/WPA2/WPA3",
       "wep": "WEP",
       "nopass": "Kein Passwort",
       "password": "Passwort",
@@ -35,13 +35,11 @@
       "organizationPlaceholder": "Firma/Organisation eingeben",
       "title": "Berufsbezeichnung",
       "titlePlaceholder": "Berufsbezeichnung eingeben",
-      "titleType": "Anrede",
+      "titleType": "Titel",
       "titleTypeNone": "Keine",
-      "titleTypeMr": "Herr",
-      "titleTypeMrs": "Frau",
-      "titleTypeMs": "Frau",
       "titleTypeDr": "Dr.",
       "titleTypeProf": "Prof.",
+      "titleTypeProfDr": "Prof. Dr.",
       "department": "Abteilung",
       "departmentPlaceholder": "Abteilung eingeben",
       "alternativeName": "Alternativer Name",
@@ -51,11 +49,16 @@
       "phone": "Telefon",
       "phonePlaceholder": "Telefonnummer eingeben",
       "addPhone": "Telefonnummer hinzufügen",
+      "phoneType": "Art der Telefonnummer {{number}}",
+      "typeCell": "Mobil",
+      "typeWork": "Arbeit",
+      "typeHome": "Privat",
       "email": "E-Mail",
       "emailPlaceholder": "E-Mail-Adresse eingeben",
       "addEmail": "E-Mail-Adresse hinzufügen",
       "website": "Website",
       "websitePlaceholder": "Website-URL eingeben",
+      "addressType": "Art der Adresse",
       "address": "Straße",
       "addressPlaceholder": "Straße und Hausnummer eingeben",
       "city": "Stadt",
@@ -106,13 +109,15 @@
     "invalidFileType": "Nur PNG-, JPG-, JPEG- und SVG-Dateien sind erlaubt",
     "wifi": {
       "ssidRequired": "Netzwerkname (SSID) ist erforderlich",
-      "passwordRequired": "Passwort ist für gesicherte Netzwerke erforderlich"
+      "passwordRequired": "Passwort ist für gesicherte Netzwerke erforderlich",
+      "passwordLength": "WPA-Passwörter haben 8 bis 63 Zeichen, ohne Umlaute"
     },
     "email": {
       "recipientRequired": "Empfänger-E-Mail ist erforderlich",
       "invalidRecipient": "Bitte geben Sie eine gültige E-Mail-Adresse ein"
     },
     "vcard": {
+      "nameRequired": "Bitte Vorname, Nachname oder Organisation angeben",
       "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
       "invalidWebsite": "Bitte geben Sie eine gültige Website-URL ein"
     },

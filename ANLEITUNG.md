@@ -4,8 +4,8 @@
 
 Beide Texte stehen fest im Code und müssen zu euch als Betreiber passen.
 
-- **Impressum:** `src/components/ImprintModal.tsx` (Name, vollständige Anschrift, Kontakt, Hoster)
-- **Datenschutzerklärung:** `src/components/PrivacyModal.tsx` (vor allem der Abschnitt zum Hosting)
+- **Impressum:** `src/components/ImprintModal.tsx` (Name, vollständige Anschrift, Kontakt)
+- **Datenschutzerklärung:** `src/components/PrivacyModal.tsx` (Verantwortlicher, Hosting und Aufsichtsbehörde)
 - **Name in der Fußzeile:** `src/components/Footer.tsx`
 
 ## 2. Name und Texte

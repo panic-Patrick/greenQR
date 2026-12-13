@@ -1,4 +1,5 @@
 import type { EmailConfig, FieldErrors, VCardConfig, WiFiConfig } from '@/types/qr';
+import { hasVCardName } from './qrGenerators';
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml'];
 const MAX_IMAGE_SIZE = 50 * 1024 * 1024; // 50MB
@@ -28,9 +29,13 @@ export const validateImageFile = (file: File): string | null => {
 
 export const validateUrl = (url: string): FieldErrors => {
   if (!url.trim()) return { url: 'validation.required' };
-  if (url.startsWith('http') && !isValidUrl(url)) return { url: 'validation.invalidUrl' };
+  if (/^https?:\/\//i.test(url.trim()) && !isValidUrl(url.trim())) return { url: 'validation.invalidUrl' };
   return {};
 };
+
+/** WPA verlangt 8 bis 63 ASCII-Zeichen oder einen Schlüssel aus 64 Hex-Ziffern. */
+const isValidWpaPassword = (password: string): boolean =>
+  /^[\x20-\x7e]{8,63}$/.test(password) || /^[0-9a-f]{64}$/i.test(password);
 
 export const validateWiFiConfig = (config: WiFiConfig): FieldErrors => {
   const errors: FieldErrors = {};
@@ -41,6 +46,8 @@ export const validateWiFiConfig = (config: WiFiConfig): FieldErrors => {
 
   if (config.security !== 'nopass' && !config.password.trim()) {
     errors.password = 'validation.wifi.passwordRequired';
+  } else if (config.security === 'WPA' && !isValidWpaPassword(config.password)) {
+    errors.password = 'validation.wifi.passwordLength';
   }
 
   return errors;
@@ -49,8 +56,12 @@ export const validateWiFiConfig = (config: WiFiConfig): FieldErrors => {
 export const validateVCardConfig = (config: VCardConfig): FieldErrors => {
   const errors: FieldErrors = {};
 
+  if (!hasVCardName(config)) {
+    errors.firstName = 'validation.vcard.nameRequired';
+  }
+
   config.emails.forEach((email, index) => {
-    if (email && !isValidEmail(email)) {
+    if (email.trim() && !isValidEmail(email.trim())) {
       errors[`emails.${index}`] = 'validation.vcard.invalidEmail';
     }
   });
@@ -64,6 +75,6 @@ export const validateVCardConfig = (config: VCardConfig): FieldErrors => {
 
 export const validateEmailConfig = (config: EmailConfig): FieldErrors => {
   if (!config.to.trim()) return { to: 'validation.email.recipientRequired' };
-  if (!isValidEmail(config.to)) return { to: 'validation.email.invalidRecipient' };
+  if (!isValidEmail(config.to.trim())) return { to: 'validation.email.invalidRecipient' };
   return {};
 };

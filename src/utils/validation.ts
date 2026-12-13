@@ -6,7 +6,7 @@ const MAX_IMAGE_SIZE = 50 * 1024 * 1024; // 50MB
 
 export const isValidUrl = (url: string): boolean => {
   if (!url.trim()) return false;
-  return URL.canParse(url) || URL.canParse(`https://${url}`);
+  return URL.canParse(/^https?:/i.test(url) ? url : `https://${url}`);
 };
 
 export const isValidEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);

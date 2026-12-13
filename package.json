@@ -11,7 +11,8 @@
     "build": "next build",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "preview": "npx --yes serve@latest out"
+    "preview": "npx --yes serve@latest out",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -37,6 +38,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "6.0"
+    "typescript": "6.0",
+    "vitest": "^4.1.12"
   }
 }

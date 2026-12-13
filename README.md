@@ -1,49 +1,51 @@
 # GreenQR
 
+**English** | [Deutsch](README.de.md)
+
 [![CI](https://github.com/panic-Patrick/greenQR/actions/workflows/ci.yml/badge.svg)](https://github.com/panic-Patrick/greenQR/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/panic-Patrick/greenQR)](https://github.com/panic-Patrick/greenQR/releases)
-[![Lizenz: GPL v3](https://img.shields.io/badge/Lizenz-GPLv3-34d399)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-34d399)](LICENSE)
 
-QR-Codes für Links, WLAN, Kontakte und E-Mails gestalten und als PNG, JPG oder SVG herunterladen. GreenQR läuft vollständig im Browser: ohne Konto, ohne Tracking, und die Eingaben verlassen das Gerät nicht.
+Design QR codes for links, WiFi, contacts and email, and download them as PNG, JPG or SVG. GreenQR runs entirely in your browser: no account, no tracking, and nothing you enter leaves your device.
 
-![GreenQR mit Formularen links und der Vorschau eines QR-Codes rechts](docs/screenshot.png)
+![GreenQR with the forms on the left and the QR code preview on the right](docs/screenshot.png)
 
-## Funktionen
+## Features
 
-**Inhalte**
+**Content**
 
-- URL oder Text
-- WLAN-Zugang (WPA/WPA2/WPA3, WEP oder offen, auch versteckte Netze)
-- Kontakt als vCard 3.0, auch mit mehreren Telefonnummern (mobil, Arbeit, privat) und E-Mail-Adressen
-- E-Mail mit Empfänger, Betreff und Nachricht
+- URL or text
+- WiFi access (WPA/WPA2/WPA3, WEP or open, including hidden networks)
+- Contact as vCard 3.0, with multiple phone numbers (mobile, work, home) and email addresses
+- Email with recipient, subject and message
 
-**Gestaltung**
+**Design**
 
-- 11 Formen für Module, 14 für Eckrahmen und 15 für Eckpunkte
-- Einfarbig oder mit linearem oder radialem Verlauf
-- Freie Hintergrundfarbe oder transparent (PNG und SVG)
-- Rahmen mit eigenem Text: Banner, Ticket, Sprechblase oder Linie
-- Logo in der Mitte: 40 Icons zur Auswahl oder eigene Datei (PNG, JPG, SVG)
-- Warnung, wenn sich Code und Hintergrund zu ähnlich sind
+- 11 module shapes, 14 corner frames and 15 corner dots
+- Solid color, or a linear or radial gradient
+- Any background color, or transparent (PNG and SVG)
+- Frames with your own text: banner, ticket, speech bubble or line
+- Logo in the center: choose from 40 icons or upload your own file (PNG, JPG, SVG)
+- Warning when the code and background colors are too similar
 
-Die Oberfläche gibt es auf Deutsch und Englisch.
+The interface is available in German and English.
 
 > [!TIP]
-> Auffällige Formen, große Logos und helle Codes auf dunklem Grund liest nicht jeder Scanner. Testen Sie den Code mit dem Handy, bevor Sie ihn drucken.
+> Not every scanner can read unusual shapes, large logos or light codes on a dark background. Test your code with a phone before you print it.
 
-## Auf dem eigenen Webspace betreiben
+## Host it yourself
 
-1. `greenqr-vX.Y.Z.zip` aus dem [neuesten Release](https://github.com/panic-Patrick/greenQR/releases/latest) herunterladen.
-2. Den Inhalt in das Hauptverzeichnis einer Domain oder Subdomain hochladen.
+1. Download `greenqr-vX.Y.Z.zip` from the [latest release](https://github.com/panic-Patrick/greenQR/releases/latest).
+2. Upload its contents to the root directory of a domain or subdomain.
 
-Es sind statische Dateien, ein Node.js-Server ist nicht nötig.
+These are static files, so you don't need a Node.js server.
 
 > [!IMPORTANT]
-> Impressum und Datenschutzerklärung im Release gelten für die ursprüngliche Seite. Für eine eigene Seite müssen Sie beide anpassen und selbst bauen. Wie das geht, steht in der [Anleitung](ANLEITUNG.md).
+> The legal notice and privacy policy in the release apply to the original site. To run your own site, you need to change both and build it yourself. The [guide](ANLEITUNG.md) (in German) explains how.
 
-## Entwicklung
+## Development
 
-Voraussetzung ist Node.js ab Version 24.
+You need Node.js 24 or later.
 
 ```bash
 git clone https://github.com/panic-Patrick/greenQR.git
@@ -52,52 +54,53 @@ npm install
 npm run dev
 ```
 
-Die App läuft dann unter http://localhost:3000.
+The app then runs at http://localhost:3000.
 
-| Befehl | Zweck |
+| Command | Purpose |
 |---|---|
-| `npm run dev` | Entwicklungsserver starten |
-| `npm run build` | Statische Seite in `out/` erzeugen (lädt dabei die Schriften, braucht also Internet) |
-| `npm run preview` | Gebaute Seite lokal ansehen |
-| `npm run lint` | Code mit ESLint prüfen |
-| `npm run typecheck` | Typen prüfen |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the static site into `out/` (downloads the fonts, so it needs internet access) |
+| `npm run preview` | View the built site locally |
+| `npm run lint` | Check the code with ESLint |
+| `npm run typecheck` | Check the types |
+| `npm test` | Run the tests |
 
-### Aufbau
+### Structure
 
 ```
 src/
-├── app/            # Layout, Seite und Theme (globals.css)
-├── components/     # Oberfläche, Einstieg ist QRGenerator.tsx
-│   ├── forms/      # Formulare je Inhaltstyp
-│   └── ui/         # Unveränderte shadcn/ui-Komponenten
-├── i18n/           # Übersetzungen und Meta-Texte
-├── types/          # Gemeinsame Typen
-└── utils/          # QR-Inhalte, Logos, Farben, Prüfungen
+├── app/            # Layout, page and theme (globals.css)
+├── components/     # Interface, entry point is QRGenerator.tsx
+│   ├── forms/      # One form per content type
+│   └── ui/         # Unmodified shadcn/ui components
+├── i18n/           # Translations and meta texts
+├── types/          # Shared types
+└── utils/          # QR contents, logos, colors, validation
 ```
 
-Verwendet werden Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui und [@lglab/react-qr-code](https://github.com/LGLabGreg/react-qr-code).
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui and [@lglab/react-qr-code](https://github.com/LGLabGreg/react-qr-code).
 
-### Release veröffentlichen
+### Publish a release
 
-Auf dem aktuellen Stand von `main`:
+On an up-to-date `main`:
 
 ```bash
-npm version minor        # oder patch bzw. major; erzeugt Commit und Tag
+npm version minor        # or patch or major; creates a commit and a tag
 git push --follow-tags
 ```
 
-Der Tag startet den [Release-Workflow](.github/workflows/release.yml). Er prüft und baut die Seite und legt ein GitHub-Release mit ZIP-Datei und Änderungsliste an. Tags wie `v1.2.0-beta.1` werden als Vorabversion markiert.
+The tag starts the [release workflow](.github/workflows/release.yml). It checks and builds the site, then creates a GitHub release with a ZIP file and a list of changes. Tags such as `v1.2.0-beta.1` are marked as pre-releases.
 
-## Mitmachen
+## Contributing
 
-Fehler und Ideen gerne als [Issue](https://github.com/panic-Patrick/greenQR/issues) melden, bei Fehlern am besten mit Browser, Betriebssystem und den Schritten zum Nachstellen. Pull Requests sind willkommen. Lint, Typprüfung und Build laufen dort automatisch.
+Please report bugs and ideas as an [issue](https://github.com/panic-Patrick/greenQR/issues). For bugs, include your browser, your operating system and the steps to reproduce the problem. Pull requests are welcome. Linting, type checks, tests, the build and new dependencies are checked automatically.
 
-## Lizenz
+## License
 
 Copyright © 2025–2026 Patrick Kämpf
 
-GreenQR ist freie Software. Sie dürfen das Programm unter den Bedingungen der [GNU General Public License](LICENSE), Version 3 oder (nach Ihrer Wahl) jeder späteren Version, weitergeben und verändern (`GPL-3.0-or-later`). Es wird ohne jede Gewährleistung bereitgestellt.
+GreenQR is free software. You may redistribute and modify it under the terms of the [GNU General Public License](LICENSE), either version 3 or (at your option) any later version (`GPL-3.0-or-later`). It comes without any warranty.
 
-Über einen Hinweis auf den Urheber, etwa im Footer oder in der Dokumentation, freuen wir uns. Das ist eine Bitte, keine Lizenzbedingung.
+We appreciate a credit to the author, for example in the footer or the documentation. This is a request, not a condition of the license.
 
-Die auswählbaren Logos stammen aus [Font Awesome Free](https://fontawesome.com/) (Icons: CC BY 4.0), die Icons der Oberfläche aus [Lucide](https://lucide.dev/). Markenlogos gehören den jeweiligen Inhabern.
+The selectable logos come from [Font Awesome Free](https://fontawesome.com/) (icons: CC BY 4.0), the interface icons from [Lucide](https://lucide.dev/). Brand logos belong to their respective owners.

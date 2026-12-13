@@ -9,7 +9,7 @@ export const generateUrlString = (input: string): string => {
   return DOMAIN.test(text) || IPV4.test(text) ? `https://${text}` : text;
 };
 
-const escapeWiFi = (text: string): string => text.replace(/[\;,":]/g, '\\$&');
+const escapeWiFi = (text: string): string => text.replace(/[,;:"\\]/g, '\\$&');
 
 export const generateWiFiString = ({ ssid, password, security, hidden }: WiFiConfig): string => {
   if (!ssid.trim()) return '';

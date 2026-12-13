@@ -1,0 +1,55 @@
+name: Release
+
+# Startet, sobald ein Versions-Tag wie v1.2.3 gepusht wird
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tag mit der Version in package.json vergleichen
+        run: |
+          version="v$(jq -r .version package.json)"
+          if [ "$TAG" != "$version" ]; then
+            echo "::error::Tag $TAG passt nicht zur Version $version in package.json"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: website
+          path: website
+
+      - name: Website als ZIP verpacken
+        run: |
+          cp LICENSE website/LICENSE.txt
+          cd website
+          zip -qr "../greenqr-$TAG.zip" .
+
+      - name: GitHub-Release erstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=()
+          if [[ "$TAG" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$TAG" "greenqr-$TAG.zip" \
+            --title "GreenQR $TAG" \
+            --generate-notes \
+            --verify-tag \
+            "${prerelease[@]}"

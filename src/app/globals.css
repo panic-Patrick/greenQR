@@ -1,3 +1,5 @@
+/* Hallmark · redesign: full · shape: app screen · genre: modern-minimal · theme: brand (dunkles Emerald, Archivo, Handjet) · signature: der QR-Code im eigenen Licht */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V3 · weakest: V, Palette und Schriften bleiben auf Wunsch; neu ist der Aufbau */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -37,24 +39,25 @@
 
 /* Ausschließlich dunkel; <html> trägt fest die Klasse "dark". Flächen trennen sich durch Tonwerte. */
 :root {
-  --background: #022c22;
-  --foreground: #ecfdf5;
-  --popover: #04382c;
-  --popover-foreground: #ecfdf5;
-  --card: #04382c;
-  --card-foreground: #ecfdf5;
+  --background: #01140f;
+  --foreground: #e6f7ef;
+  --popover: #04261d;
+  --popover-foreground: #e6f7ef;
+  --card: #021c15;
+  --card-foreground: #e6f7ef;
   --primary: #34d399;
-  --primary-foreground: #022c22;
-  --secondary: #064e3b;
-  --secondary-foreground: #ecfdf5;
-  --muted: #064e3b;
-  --muted-foreground: #8fc9b3;
-  --accent: #065f46;
-  --accent-foreground: #ecfdf5;
+  --primary-foreground: #01140f;
+  --secondary: #07352a;
+  --secondary-foreground: #e6f7ef;
+  --muted: #07352a;
+  --muted-foreground: #8abfaa;
+  --accent: #0a4536;
+  --accent-foreground: #e6f7ef;
   --destructive: #fca5a5;
-  --border: #065f46;
-  --input: #0b7a5a;
+  --border: #0b3d30;
+  --input: #17795d;
   --ring: #6ee7b7;
+  --glow: rgb(52 211 153 / 0.28);
   --radius: 0rem;
 }
 
@@ -67,7 +70,17 @@
     @apply font-sans;
     color-scheme: dark;
     /* Der shadcn-Stil "Lyra" ist klein gesetzt; die Grundgröße skaliert alle Komponenten gemeinsam */
-    font-size: 118.75%;
+    font-size: 112.5%;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 
   body {
@@ -82,6 +95,7 @@
   h6 {
     @apply font-heading font-semibold;
     font-stretch: 112%;
+    text-wrap: balance;
   }
 
   button:not(:disabled),
@@ -90,23 +104,32 @@
   }
 }
 
+/* Ruhiger Schein, der unter einem Element hervorkommt; bewusst schwach und ohne Bewegung */
+@utility glow {
+  box-shadow: 0 1.5rem 4rem -1rem var(--glow);
+}
+
+@utility glow-sm {
+  box-shadow: 0 0.5rem 1.25rem -0.25rem var(--glow);
+}
+
 /* Eckige Scrollleiste; Firefox kennt nur die Farbangabe */
 ::-webkit-scrollbar {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.5rem;
+  height: 0.5rem;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--input);
+  background: var(--accent);
 }
 
 @supports not selector(::-webkit-scrollbar) {
   * {
-    scrollbar-color: var(--input) var(--background);
+    scrollbar-color: var(--accent) transparent;
   }
 }
 

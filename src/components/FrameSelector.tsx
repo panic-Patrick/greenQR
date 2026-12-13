@@ -27,7 +27,7 @@ export const FrameSelector = ({ value, background, onChange }: FrameSelectorProp
         value={[value.style]}
         // Ein Klick auf den aktiven Rahmen liefert eine leere Auswahl und wird ignoriert
         onValueChange={([style]) => style && onChange({ ...value, style: style as QRFrame['style'] })}
-        className="grid w-full grid-cols-2 min-[24rem]:grid-cols-3 sm:grid-cols-6"
+        className="grid w-full grid-cols-3"
       >
         {frameStyles.map((style) => (
           <ToggleGroupItem key={style} value={style} className="h-auto flex-col gap-2 py-3">
